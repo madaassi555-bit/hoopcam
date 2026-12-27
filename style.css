@@ -56,7 +56,7 @@ select, input:not([type=checkbox], [type=color]) { min-height: 46px; width: 100%
 .zones { display: grid; gap: 8px; }
 .zones div { display: grid; grid-template-columns: 9em 1fr 3.4em; align-items: center; gap: 10px; }
 .zones i { height: 10px; border-radius: 5px; background: linear-gradient(to left, var(--made) var(--p), var(--line) var(--p)); }
-#player { width: 100%; border-radius: 10px; background: #000; aspect-ratio: 16 / 9; }
+#auto-player, #player { width: 100%; border-radius: 10px; background: #000; aspect-ratio: 16 / 9; }
 .strip { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; }
 .strip button { min-width: 46px; padding: 0; flex: none; font-weight: 700; color: #111; }
 .strip .made { background: var(--made); } .strip .missed { background: var(--missed); }
@@ -124,3 +124,10 @@ dialog::backdrop { background: rgb(0 0 0 / 65%); }
 }
 @media (max-height: 420px) and (orientation: landscape) { .score b { font-size: 42px; } #board canvas { width: 118px; } #clock { font-size: 46px; } }
 @media (orientation: landscape) { .calib-bar { left: auto; transform: none; right: calc(12px + env(safe-area-inset-right)); flex-direction: column; } }
+/* The automatic highlight is drawn here. Not display:none, phones stop hidden videos. */
+#maker { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; overflow: hidden; opacity: .01; pointer-events: none; }
+#maker * { width: 2px; height: 2px; }
+.check-shot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--card); border-radius: 12px; padding: 8px 12px; }
+.check-shot span { flex: 1 1 120px; }
+#auto-player { max-height: 62vh; object-fit: contain; }
+.check-shot button { background: #3a4150; }

@@ -6,15 +6,18 @@ import { homography, PAINT, ZONES, zoneOf } from './geometry.js';
 import { courtCanvas, spotAt } from './court.js';
 import { Coach, COACHES, LEVELS } from './coach.js';
 import { ClipRecorder, extension } from './recorder.js';
-import { ARCS, LOOKS, SHAPES, sizeOf, playClip, exportReel, drawShareCard, shareFile } from './studio.js';
+import { ARCS, LOOKS, SHAPES, sizeOf, playClip, exportReel, drawShareCard, shareFile, download } from './studio.js';
 import { Voice, voiceSupported } from './voice.js';
+import { saveClip, saveReel, dropReel, dropClip, dropGame, loadClips, tidy } from './clips.js';
 import { settings, saveSettings, sessions, saveSession, deleteSession } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const page = $('page'), video = $('video'), overlay = $('overlay'), dialog = $('dialog');
 const ctx = overlay.getContext('2d');
-const MAX_CLIPS = 80;
+const MAX_CLIPS = 80, MAX_AUTO = 12;
+// iPhones ask before every download, so there the highlight waits for a tap.
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const coach = new Coach();
 const voice = new Voice(onVoice);
@@ -102,7 +105,7 @@ function home(message = '') {
     : '<p class="muted">بعد أول حصة، بتلاقي هون أرقامك وخريطة شوتاتك.</p>'}`);
   $('help').onclick = help;
   for (const b of page.querySelectorAll('[data-mode]')) b.onclick = () => { settings.mode = b.dataset.mode; setup(); };
-  for (const b of page.querySelectorAll('[data-session]')) b.onclick = () => summary(all.find((s) => s.id === Number(b.dataset.session)));
+  for (const b of page.querySelectorAll('[data-session]')) b.onclick = () => openSaved(all.find((s) => s.id === Number(b.dataset.session)));
 }
 
 function resultText(s) {
@@ -116,7 +119,8 @@ function help() {
     <li>سند التلفون بالعرض على شنطة، قنينة، أو ترايبود. لازم تبيّن السلة والأرض قدّامها.</li>
     <li>حط المربع عالطارة. مرة وحدة، وما بقى تحرّك التلفون.</li>
     <li>حط 4 نقط على زوايا المنطقة المدهونة. هيك بيعرف من وين شتت.</li>
-    <li>العب. هو بيعدّ وبيحكي. إذا غلط، صلّحها من الأزرار أو من السجل.</li></ol>
+    <li>العب وما تكبّس شي. هو بيعدّ وبيحكي وبيصوّر. الشوتات يلي مش أكيد منها، بتراجعها بعد اللعب.</li>
+    <li>كبّس «خلص»، واترك الصفحة مفتوحة ليعمل الهايلايت.</li></ol>
     <h3>لتطلع النتيجة أحسن</h3><ul>
     <li>ما توجّه الكاميرا عالشمس.</li><li>بـ 1 ضد 1، البسوا لونين مختلفين كتير.</li>
     <li>أحسن مطرح: قدّام السلة أو بزاوية، مش من تحتها.</li><li>جيب باور بنك.</li></ul>
@@ -138,7 +142,9 @@ function setup() {
     <h2>الكوتش</h2>
     <label>مين بيحكي؟<select data-set="coach">${options(Object.fromEntries(Object.entries(COACHES).map(([k, c]) => [k, c.name])), s.coach)}</select></label>
     <label>قديش بيحكي؟<select data-set="level">${options(LEVELS, s.level)}</select></label>
-    ${check('clips', 'سجّل كليب لكل شوت')}
+    ${check('clips', 'سجّل كليب لكل شوت، واعمل هايلايت بالآخر')}
+    ${isApple ? '' : check('autoSave', 'نزّل الهايلايت لحاله بس يخلص')}
+    ${check('ask', 'اسألني وقت اللعب إذا مش متأكد')}
     ${voiceSupported ? `${check('voice', 'تحكّم بالصوت')}<p class="muted">قول: «يلا»، «وقّف»، «رجّع»، «النتيجة»، «خلص». هالميزة ممكن تبعت صوتك لـ Google أو Apple ليفهموه.</p>` : ''}
     <button id="go" class="primary wide">افتح الكاميرا</button>
     <button id="use-file" class="wide">جرّب على فيديو من التلفون</button>`);
@@ -164,6 +170,7 @@ function errorText(err) {
 }
 
 async function open(file) {
+  stopMaker();
   coach.unlock(); // needs the tap that brought us here
   const mine = ++session;
   page.hidden = true; // some phones do not start a video that is not on the screen
@@ -588,16 +595,28 @@ function onShot(r) {
     player: r.team ?? guess, made: r.made, spot: r.spot, trail: r.trail, t: r.t,
     unsure: r.unsure || (game.two && r.team === null),
   });
-  attachClip(event);
+  attachClip(game, event);
   afterEvent(event);
 }
 
-async function attachClip(event) {
-  const clip = await recorder?.grab();
-  if (!clip) return;
-  event.clip = clip;
-  const full = game?.events.filter((e) => e.clip) ?? [];
-  if (full.length > MAX_CLIPS) (full.find((e) => !e.made) ?? full[0]).clip = null;
+// Saves the clip on the phone right away, so a dead battery does not lose the game.
+function attachClip(g, event) {
+  if (!recorder) return;
+  const work = (async () => {
+    const clip = await recorder.grab();
+    if (!clip || !g.events.includes(event)) return;
+    event.clip = clip;
+    const full = g.events.filter((e) => e.clip);
+    if (full.length > MAX_CLIPS) {
+      const out = full.find((e) => !e.made) ?? full[0];
+      out.clip = null;
+      dropClip(g.startedAt, out.id).catch(() => {});
+      if (out === event) return;
+    }
+    try { await saveClip(g.startedAt, event); } catch (err) { console.warn('Clip not saved', err); g.unsaved = true; }
+    if (g === game) saveSession(g.save());
+  })().catch((err) => console.warn('No clip', err));
+  g.clipWork = Promise.all([g.clipWork, work]);
 }
 
 function manual(player, made, pts) {
@@ -611,7 +630,7 @@ function afterEvent(e) {
   $('flash').className = '';
   void $('flash').offsetWidth; // restarts the animation
   $('flash').className = e.made ? 'made' : 'missed';
-  coach.sound(e.unsure ? 'unsure' : e.made ? 'make' : 'miss');
+  coach.sound(e.unsure && settings.ask ? 'unsure' : e.made ? 'make' : 'miss');
   ask(e);
   const winner = game.winner();
   if (winner !== null) {
@@ -654,8 +673,8 @@ function talk(e) {
 function ask(e) {
   const box = $('ask');
   clearTimeout(ask.timer);
-  box.hidden = !e.unsure;
-  if (!e.unsure) return;
+  box.hidden = !e.unsure || !settings.ask; // off: checked after the game instead
+  if (box.hidden) return;
   const who = game.two ? `${esc(nameOf(e.player))}: ` : '';
   box.innerHTML = `<span>${who}${e.made ? 'فاتت' : 'ما فاتت'}؟</span><button data-yes>صح</button><button data-flip>${e.made ? 'ما فاتت' : 'فاتت'}</button>${game.two ? `<button data-who>${esc(nameOf(1 - e.player))}</button>` : ''}`;
   const close = () => { box.hidden = true; drawBoard(); const w = game?.winner(); if (w !== null && w !== undefined) finish(w); };
@@ -695,7 +714,9 @@ function drawFix() {
 }
 
 function undo() {
-  if (!game?.undo()) return;
+  const gone = game?.undo();
+  if (!gone) return;
+  if (gone.clip) dropClip(game.startedAt, gone.id).catch(() => {});
   $('ask').hidden = true;
   drawBoard();
   coach.say('رجّعناها.', { english: 'Undone' });
@@ -706,7 +727,7 @@ $('t-pause').onclick = () => pause();
 $('t-undo').onclick = undo;
 $('t-log').onclick = () => log(game, () => drawBoard());
 $('t-more').onclick = () => {
-  openDialog(`<h2>خيارات</h2>${check('muted', 'بلا صوت')}${check('dim', 'عتّم الصورة لتوفير البطارية')}
+  openDialog(`<h2>خيارات</h2>${check('muted', 'بلا صوت')}${check('ask', 'اسألني إذا مش متأكد')}${check('dim', 'عتّم الصورة لتوفير البطارية')}
     ${check('saver', 'توفير بطارية: تحليل أبطأ')}${check('debug', 'فرجيني شو عم تشوف الكاميرا')}
     <label>الكوتش<select data-set="level">${options(LEVELS, settings.level)}</select></label>
     <label>الذكاء الاصطناعي<select data-set="model">${options({ auto: 'التلفون بيختار', yolo26n: 'الأدق', lite0: 'الأسرع' }, settings.model)}</select></label>`);
@@ -774,12 +795,93 @@ function finish(winner = null) {
   game = null;
   if (g.events.length) saveSession(g.save());
   closeCamera();
-  if (!g.events.length) { home(); return; }
+  if (!g.events.length) { deleteSession(g.startedAt); dropGame(g.startedAt).catch(() => {}); home(); return; }
+  navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clean our clips away
+  g.reel = { state: g.clipWork ? 'wait' : 'none' };
   summary(g, winner ?? g.winner());
+  // The clip of the last shot is ready a moment after the game ends.
+  g.clipWork?.then(() => { tidy(g.startedAt).catch(() => {}); g.reel.state = 'none'; refresh(g); makeReel(g); });
   if (winner === null && g.opts.mode !== 'duel') {
     const s = g.stats();
     coach.say(`خلصنا. ${s.made} من ${s.all}. ${debrief(g.events).focus ?? ''}`, { urgent: true, english: `Done. ${s.made} of ${s.all}` });
   }
+}
+
+async function openSaved(s) {
+  s.reel = { state: 'none' };
+  try {
+    const blob = await loadClips(s);
+    if (blob) s.reel = { state: 'ready', blob };
+  } catch (err) { console.warn('Clips not available', err); }
+  summary(s, s.opts.mode === 'duel' ? Game.prototype.winner.call(asGame(s)) : null);
+}
+const asGame = (s) => Object.assign(Object.create(Game.prototype), s);
+
+// ---------- Automatic highlight ----------
+let onScreen = null; // { g, draw } of the summary being shown
+let maker = null; // { g, stop } while a highlight is being made
+const gameId = (g) => g.startedAt ?? g.id;
+const refresh = (g) => { if (onScreen?.g === g && !page.hidden) onScreen.draw(); };
+
+function stopMaker() {
+  maker?.stop.abort();
+  maker = null;
+}
+
+// The best made shots: threes and sure ones first, then back in the order they happened.
+function bestShots(g) {
+  const worth = (e) => e.pts * 2 - (e.unsure ? 3 : 0);
+  return g.events.filter((e) => e.type === 'shot' && e.made && e.clip)
+    .sort((a, b) => worth(b) - worth(a) || b.id - a.id).slice(0, MAX_AUTO).sort((a, b) => a.id - b.id);
+}
+
+async function makeReel(g) {
+  const shots = bestShots(g);
+  if (!shots.length || onScreen?.g !== g || g.reel?.state === 'ready' || maker?.g === g) return;
+  stopMaker();
+  const stop = new AbortController();
+  const mine = maker = { g, stop };
+  g.reel = { state: 'work', text: '' };
+  refresh(g);
+  let lock = null, blob = null, failed = false;
+  try {
+    lock = await navigator.wakeLock?.request('screen').catch(() => null);
+    blob = await exportReel($('maker-reel'), $('maker-video'), shots, { ...settings.reel }, (i, n) => {
+      g.reel.text = `${i} من ${n}`;
+      if (onScreen?.g === g && $('auto-text')) $('auto-text').textContent = workText(g);
+    }, stop.signal);
+  } catch (err) { console.error(err); failed = true; }
+  lock?.release().catch(() => {});
+  if (maker === mine) maker = null;
+  if (!blob) { g.reel = { state: failed ? 'failed' : 'none' }; refresh(g); return; }
+  g.reel = { state: 'ready', blob };
+  try { await saveReel(gameId(g), blob); } catch (err) { console.warn('Highlight not saved', err); g.unsaved = true; }
+  if (settings.autoSave && !isApple) { download(blob, reelName(g, blob)); g.reel.sent = true; }
+  refresh(g);
+}
+const reelName = (g, blob) => `hoopcam-${new Date(gameId(g)).toISOString().slice(0, 16).replace(/[T:]/g, '-')}.${extension(blob.type)}`;
+const workText = (g) => `عم نعمل الهايلايت ${g.reel.text}. خلّي الصفحة مفتوحة.`;
+
+// A page in the background cannot draw video, so start again when it is back.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (maker) { maker.g.reelAgain = true; stopMaker(); } } else if (onScreen?.g.reelAgain) {
+    const { g } = onScreen;
+    g.reelAgain = false;
+    setTimeout(() => makeReel(g), 500);
+  }
+});
+
+function reelHtml(g) {
+  const r = g.reel ?? { state: 'none' };
+  if (r.state === 'ready') {
+    return `<h2>الهايلايت</h2><video id="auto-player" playsinline controls></video>
+      ${r.sent ? '<p class="muted">نزل على تلفونك، بتلاقيه بالتنزيلات.</p>' : ''}
+      <button id="auto-save" class="primary wide">احفظه أو شاركه</button>`;
+  }
+  if (r.state === 'work') return `<h2>الهايلايت</h2><p id="auto-text" class="focus" role="status">${workText(g)}</p>`;
+  if (r.state === 'wait') return '<p class="muted">عم نحفظ آخر كليب...</p>';
+  if (!bestShots(g).length) return '';
+  return `<h2>الهايلايت</h2>${r.state === 'failed' ? '<p class="error">ما زبط الفيديو. جرّب مرة تانية.</p>' : ''}<button id="auto-make" class="primary wide">اعمل الهايلايت</button>`;
 }
 
 function summary(g, winner = null, player = 0) {
@@ -790,6 +892,7 @@ function summary(g, winner = null, player = 0) {
   const report = debrief(g.events, who);
   const clips = g.events.filter((e) => e.clip);
   const live = g instanceof Game;
+  const doubts = g.events.filter((e) => e.type === 'shot' && e.unsure);
   const spots = shots.filter((e) => e.spot);
   const title = duel ? `${statsOf(g.events, 0).points} - ${statsOf(g.events, 1).points}` : `${s.made}/${s.all}`;
   show(`<header class="top"><h1><bdi dir="ltr">${title}</bdi></h1><button id="home">الرئيسية</button></header>
@@ -798,17 +901,54 @@ function summary(g, winner = null, player = 0) {
     <div class="numbers"><div><b>${s.pct}%</b><span>نسبة</span></div><div><b dir="ltr">${s.made}/${s.all}</b><span>شوتات</span></div>
       <div><b>${s.best}</b><span>أحسن سلسلة</span></div>${s.threeAll ? `<div><b dir="ltr">${s.threeMade}/${s.threeAll}</b><span>تلاتات</span></div>` : ''}
       ${duel ? `<div><b>${s.reb}</b><span>ريباوند</span></div>` : ''}<div><b dir="ltr">${minutes(g.length)}</b><span>الوقت</span></div></div>
+    ${reelHtml(g)}
+    ${doubts.length ? `<h2>شوتات مش أكيدة</h2><p class="muted">محسوبين بالنتيجة. إذا في غلط، صلّحه من هون.</p><div class="list">${doubts.map((e) => `<div class="check-shot" data-doubt="${e.id}"><span>${eventText(e, g)}</span>${e.clip ? '<button data-see>شوفها</button>' : ''}<button data-ok>صح</button><button data-turn>${e.made ? 'ما فاتت' : 'فاتت'}</button>${duel ? `<button data-other>${esc(g.opts.names[1 - e.player])}</button>` : ''}</div>`).join('')}</div>` : ''}
     <h2>خريطة الشوتات</h2>
     ${spots.length ? '<canvas id="map"></canvas>' : '<p class="muted">ما في مطارح مسجّلة. حدّد المنطقة المدهونة بالبداية لتطلع الخريطة.</p>'}
     ${Object.keys(s.zones).length ? `<div class="zones">${Object.entries(s.zones).sort((a, b) => b[1].all - a[1].all).map(([k, z]) => `<div><span>${ZONES[k]}</span><i style="--p:${percent(z.made, z.all)}%"></i><b dir="ltr">${z.made}/${z.all}</b></div>`).join('')}</div>` : ''}
     ${clips.length ? `<h2>الكليبات</h2><video id="player" playsinline controls></video><div class="strip">${clips.map((e) => `<button data-clip="${e.id}" class="${e.made ? 'made' : 'missed'}">${shots.indexOf(e) + 1 || '·'}</button>`).join('')}</div>
-      <p class="muted">الكليبات بتروح لمّا تسكّر الصفحة. نزّل يلي بدك ياه.</p>
-      <div class="row"><button id="studio" class="primary">اعمل هايلايت</button><button id="save-clip">نزّل الكليب</button></div>` : ''}
+      <p class="muted">${g.unsaved ? 'التلفون مليان وما انحفظوا كلّن. نزّل يلي بدك ياه هلّق.' : 'محفوظين هون عالتلفون. لمّا يكتروا، القدام بينمحوا.'}</p>
+      <div class="row"><button id="studio">هايلايت على ذوقك</button><button id="save-clip">نزّل الكليب</button></div>` : ''}
     <h2>رأي الكوتش</h2><ul>${report.notes.map((n) => `<li>${n}</li>`).join('')}</ul>${report.focus ? `<p class="focus"><b>ركّز على:</b> ${report.focus}</p>` : ''}
     <div class="row"><button id="share" class="primary">شارك النتيجة</button><button id="fix-log">صلّح السجل</button>
       ${live ? '<button id="again">كمان مرة</button>' : '<button id="delete" class="danger">امحي الحصة</button>'}</div>`);
-  const again = () => summary(g, live ? g.winner() : winner, player);
-  $('home').onclick = () => home();
+  const again = () => {
+    const y = scrollY;
+    summary(g, duel ? Game.prototype.winner.call(asGame(g)) : null, player);
+    scrollTo(0, y);
+  };
+  onScreen = { g, draw: again };
+  $('home').onclick = () => { stopMaker(); onScreen = null; home(); };
+  // A corrected shot can change the highlight, so it is made again.
+  const changed = () => {
+    saveSession(live ? g.save() : g);
+    if (g.reel?.state === 'wait') { again(); return; }
+    const sent = g.reel?.sent;
+    if (maker?.g === g) stopMaker();
+    g.reel = { state: 'none' };
+    dropReel(gameId(g)).catch(() => {});
+    again();
+    if (!sent) makeReel(g);
+  };
+  const reel = $('auto-player');
+  if (reel) {
+    const url = URL.createObjectURL(g.reel.blob);
+    reel.src = url;
+    $('auto-save').onclick = () => shareFile(g.reel.blob, reelName(g, g.reel.blob));
+  }
+  if ($('auto-make')) $('auto-make').onclick = () => makeReel(g);
+  for (const row of page.querySelectorAll('[data-doubt]')) {
+    const e = g.events.find((x) => x.id === Number(row.dataset.doubt));
+    row.onclick = (x) => {
+      const b = x.target.closest('button');
+      if (!b) return;
+      if ('see' in b.dataset) { play(e); $('player').scrollIntoView({ block: 'center' }); return; }
+      if ('turn' in b.dataset) e.made = !e.made;
+      if ('other' in b.dataset) e.player = 1 - e.player;
+      e.unsure = false;
+      if ('ok' in b.dataset) { saveSession(live ? g.save() : g); again(); } else changed();
+    };
+  }
   for (const b of page.querySelectorAll('[data-player]')) b.onclick = () => summary(g, winner, Number(b.dataset.player));
   const map = $('map');
   const paint = (active = null) => { if (map) courtCanvas(map, { shots: spots, active }); };
@@ -834,12 +974,16 @@ function summary(g, winner = null, player = 0) {
     $('save-clip').onclick = () => { const e = chosen ?? clips[0]; shareFile(e.clip.blob, `hoopcam-${e.id}.${extension(e.clip.blob.type)}`); };
     $('studio').onclick = () => studio(g, clips);
   }
-  $('fix-log').onclick = () => log(g, () => { saveSession(live ? g.save() : g); dialog.addEventListener('close', again, { once: true }); });
+  let waiting = false;
+  $('fix-log').onclick = () => log(g, () => {
+    saveSession(live ? g.save() : g);
+    if (!waiting) { waiting = true; dialog.addEventListener('close', changed, { once: true }); }
+  });
   $('share').onclick = () => share(g, s, spots, title, duel, player);
-  if (live) $('again').onclick = () => { settings.mode = g.opts.mode; setup(); };
+  if (live) $('again').onclick = () => { stopMaker(); onScreen = null; settings.mode = g.opts.mode; setup(); };
   else $('delete').onclick = () => {
     openDialog('<h2>تمحي هالحصة؟</h2><p>ما فيك ترجّعها.</p><button class="wide danger" id="yes">إيه، امحيها</button>');
-    $('yes').onclick = () => { deleteSession(g.id); dialog.close(); home(); };
+    $('yes').onclick = () => { stopMaker(); onScreen = null; deleteSession(g.id); dropGame(g.id).catch(() => {}); dialog.close(); home(); };
   };
 }
 
@@ -862,14 +1006,15 @@ function share(g, s, shots, title, duel, player) {
 }
 
 function studio(g, clips) {
-  const o = { arc: 'fire', look: 'none', shape: 'tall', tag: '', which: 'made' };
+  if (maker) stopMaker(); // one video at a time
+  const o = { ...settings.reel, which: 'made' };
   let stop = new AbortController();
   openDialog(`<h2>هايلايت</h2><canvas id="reel"></canvas><video id="reel-video" playsinline muted hidden></video>
     <div class="grid"><label>القوس<select data-o="arc">${options(ARCS, o.arc)}</select></label>
     <label>الألوان<select data-o="look">${options(LOOKS, o.look)}</select></label>
     <label>الشكل<select data-o="shape">${options(SHAPES, o.shape)}</select></label>
     <label>الشوتات<select data-o="which">${options({ made: 'يلي فاتوا', all: 'كلّن' }, o.which)}</select></label></div>
-    <label>كتابة<input data-o="tag" maxlength="24" placeholder="اسمك أو تاغ"></label>
+    <label>كتابة<input data-o="tag" maxlength="24" placeholder="اسمك أو تاغ" value="${esc(o.tag)}"></label>
     <p id="reel-text" class="muted" role="status"></p>
     <div class="row"><button id="preview">معاينة</button><button id="export" class="primary">اعمل الفيديو</button></div>`);
   const canvas = $('reel'), v = $('reel-video'), text = $('reel-text');
@@ -877,7 +1022,7 @@ function studio(g, clips) {
   const size = () => { [canvas.width, canvas.height] = sizeOf(o.shape); };
   size();
   const restart = () => { stop.abort(); stop = new AbortController(); return stop.signal; };
-  for (const el of dialog.querySelectorAll('[data-o]')) el.oninput = () => { o[el.dataset.o] = el.value; restart(); size(); };
+  for (const el of dialog.querySelectorAll('[data-o]')) el.oninput = () => { o[el.dataset.o] = el.value; const { which, ...look } = o; settings.reel = look; saveSettings(); restart(); size(); };
   dialog.addEventListener('close', () => stop.abort(), { once: true });
   $('preview').onclick = () => { const signal = restart(); size(); playClip(canvas, v, list()[0], o, signal); };
   $('export').onclick = async () => {
@@ -899,7 +1044,7 @@ function studio(g, clips) {
   };
 }
 
-globalThis.hoopcam = { vision }; // for looking inside from the browser console
+globalThis.hoopcam = { vision, get game() { return game; }, get shown() { return onScreen?.g; } }; // for looking inside from the browser console
 applySettings();
 home();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((err) => console.warn(err));
