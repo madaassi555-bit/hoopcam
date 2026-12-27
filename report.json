@@ -1,0 +1,104 @@
+{
+ "webview": {
+  "ok": true,
+  "value": "Chrome/113.0.5672.136"
+ },
+ "home": {
+  "ok": true,
+  "value": 4
+ },
+ "no internet": {
+  "ok": true,
+  "value": 0
+ },
+ "voice": {
+  "ok": true,
+  "value": [
+   true,
+   true
+  ]
+ },
+ "english": {
+  "ok": true,
+  "value": [
+   "ltr",
+   "Free practice\nShoot around"
+  ]
+ },
+ "phone camera": {
+  "ok": true,
+  "value": [
+   480,
+   640
+  ]
+ },
+ "AI lite0": {
+  "ok": true,
+  "value": {
+   "people": 9,
+   "ms": 139,
+   "delegate": "CPU",
+   "background": true
+  }
+ },
+ "AI yolo26n": {
+  "ok": true,
+  "value": {
+   "people": 9,
+   "ms": 629,
+   "delegate": "CPU",
+   "background": true
+  }
+ },
+ "game": {
+  "ok": true,
+  "value": {
+   "board": "1/2\n50%",
+   "perSecond": {
+    "frames": 2.5,
+    "ai": 0,
+    "fast": 0.8,
+    "looks": 0.5
+   },
+   "errs": []
+  }
+ },
+ "buttons": {
+  "ok": true,
+  "value": "3/5\n60%"
+ },
+ "highlight": {
+  "ok": true,
+  "value": {
+   "seen": 3,
+   "clips": 3,
+   "state": "ready",
+   "size": 1789327,
+   "saved": true,
+   "errs": []
+  }
+ },
+ "in the gallery": {
+  "ok": true,
+  "value": "total 1752\n-rwxrwx--- 1 u0_a170 media_rw 1789327 2026-12-27 19:55 hoopcam-2026-12-27-19-55.webm"
+ },
+ "back button": {
+  "ok": true,
+  "value": 4
+ },
+ "survives a crash": {
+  "ok": true,
+  "value": [
+   4,
+   "CPU"
+  ]
+ },
+ "kept after closing": {
+  "ok": true,
+  "value": [
+   "en",
+   3,
+   "ready"
+  ]
+ }
+}

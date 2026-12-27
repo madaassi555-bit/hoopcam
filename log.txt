@@ -1,0 +1,324 @@
+minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 19:54:29.360   545  1246 D CoreBackPreview: Window{1d97115 u0 app.hoopcam.test/app.hoopcam.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8ae59c9, mPriority=0, mIsAnimationCallback=false}
+12-27 19:54:29.599   545   562 W ziparchive: Unable to open '/data/app/~~l-znQRp3pnK0Bf7HIt4qkw==/app.hoopcam.test-1acMOrUqzwpgtyikUIia0Q==/base.dm': No such file or directory
+12-27 19:54:29.600   545   562 I ActivityTaskManager: Displayed app.hoopcam.test/app.hoopcam.MainActivity for user 0: +1s383ms
+12-27 19:54:29.645   545   988 D CoreBackPreview: Window{82c9226 u0 Splash Screen app.hoopcam.test EXITING}: Setting back callback null
+12-27 19:54:29.645   545  1246 W InputManager-JNI: Input channel object '82c9226 Splash Screen app.hoopcam.test (client)' was disposed without first being removed with the input manager!
+12-27 19:54:29.787   545   823 I ImeTracker: app.hoopcam.test:52520de3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 19:54:29.787   545   823 I ImeTracker: app.hoopcam.test:52520de3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 19:54:29.802  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.hoopcam.test fieldId=0 fieldName=null extras=null}, false)
+12-27 19:54:30.420   545   597 I AppsFilter: interaction: PackageSetting{7a2cf95 app.hoopcam.test/10193} -> PackageSetting{e3e61bb com.google.android.contacts/10154} BLOCKED
+12-27 19:54:34.182  6497  6497 I chromium: [INFO:CONSOLE(0)] "Access to fetch at 'https://example.com/' from origin 'https://appassets.androidplatform.net' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.", source: https://appassets.androidplatform.net/index.html (0)
+12-27 19:54:37.053   545   597 I AppsFilter: interaction: PackageSetting{7a2cf95 app.hoopcam.test/10193} -> PackageSetting{f93101 com.google.android.contacts/10154} BLOCKED
+12-27 19:54:38.436  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.436  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.436  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.440  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.440  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.440  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.441  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.441  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.441  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.444  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.444  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.444  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.445  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.445  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.445  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isZoomSupported(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.447  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.447  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.447  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceSupportedFormats(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.452  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.452  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.452  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.454  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.454  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.454  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.456  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.456  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.456  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.457  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.457  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.457  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.461  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.461  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.461  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.463  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.463  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.463  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.464  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.464  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.464  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.466  6497  6604 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+12-27 19:54:38.466  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.466  6497  6604 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+12-27 19:54:38.478   464  3729 I CameraService: CameraService::connect call (PID 6497 "app.hoopcam.test", camera ID 1) and Camera API version 2
+12-27 19:54:38.480   464  3729 I Camera2ClientBase: Camera 1: Opened. Client: app.hoopcam.test (PID 6497, UID 10193)
+12-27 19:54:38.631  6497  6689 W pp.hoopcam.test: Attempt to remove non-JNI local reference
+12-27 19:54:39.337  6497  6511 W pp.hoopcam.test: Long monitor contention with owner VideoCaptureCamera2_CameraThread (6689) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1457) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 471ms
+12-27 19:54:40.167  6497  6497 I chromium: [INFO:CONSOLE(4660)] "I1227 19:54:40.164999 2136208 gl_context.cc:407] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL", source: https://appassets.androidplatform.net/vendor/mediapipe/wasm/vision_wasm_internal.js (4660)
+12-27 19:54:40.168  6497  6497 I chromium: [INFO:CONSOLE(8351)] "W1227 19:54:40.168000 2136208 gl_context.cc:1118] OpenGL error checking is disabled", source: https://appassets.androidplatform.net/vendor/mediapipe/wasm/vision_wasm_internal.js (8351)
+12-27 19:54:40.171  6497  6497 I chromium: [INFO:CONSOLE(1371)] "Graph successfully started running.", source: https://appassets.androidplatform.net/vendor/mediapipe/wasm/vision_wasm_internal.js (1371)
+12-27 19:54:40.205  6497  6497 I chromium: [INFO:CONSOLE(1404)] "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.", source: https://appassets.androidplatform.net/vendor/mediapipe/wasm/vision_wasm_internal.js (1404)
+12-27 19:54:46.456   545  2512 I AppsFilter: interaction: PackageSetting{7a2cf95 app.hoopcam.test/10193} -> PackageSetting{134cc99 com.google.android.inputmethod.latin/10145} BLOCKED
+12-27 19:54:46.460   545  1245 I AppsFilter: interaction: PackageSetting{7a2cf95 app.hoopcam.test/10193} -> PackageSetting{134cc99 com.google.android.inputmethod.latin/10145} BLOCKED
+12-27 19:54:46.462   545   988 D ContentCapturePerUserService: Notified activity assist data for activity: Token{4628d4c ActivityRecord{452ce23 u0 app.hoopcam.test/app.hoopcam.MainActivity t10}} without a session Id
+12-27 19:54:46.533  6563  6589 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-27 19:54:46.544  6497  6564 D pp.hoopcam.test: PlayerBase::PlayerBase()
+12-27 19:54:47.065   545   597 I AppsFilter: interaction: PackageSetting{7a2cf95 app.hoopcam.test/10193} -> PackageSetting{c96ff2e com.google.android.contacts/10154} BLOCKED
+12-27 19:54:53.216  6497  6497 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@app.hoopcam.test>
+12-27 19:55:01.001  6497  6497 I chromium: [INFO:CONSOLE(4660)] "I1227 19:55:00.519000 2136208 gl_context.cc:407] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL", source: https://appassets.androidplatform.net/vendor/mediapipe/wasm/vision_wasm_internal.js (4660)
+12-27 19:55:01.070  6497  6497 I chromium: [INFO:CONSOLE(8351)] "W1227 19:55:00.819000 2136208 gl_context.cc:1118] OpenGL error checking is disabled", source: https://appassets.androidplatform.net/vendor/mediapipe/wasm/vision_wasm_internal.js (8351)
+12-27 19:55:01.070  6497  6497 I chromium: [INFO:CONSOLE(1371)] "Graph successfully started running.", source: https://appassets.androidplatform.net/vendor/mediapipe/wasm/vision_wasm_internal.js (1371)
+12-27 19:55:01.282  6497  6506 I pp.hoopcam.test: Background concurrent copying GC freed 57694(3360KB) AllocSpace objects, 7(332KB) LOS objects, 49% free, 3391KB/6783KB, paused 4.608ms,26us total 162.394ms
+12-27 19:55:01.298   464  3097 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: app.hoopcam.test (PID 6497, UID 10193)
+12-27 19:55:02.100  6497  6497 I chromium: [INFO:CONSOLE(1404)] "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.", source: https://appassets.androidplatform.net/vendor/mediapipe/wasm/vision_wasm_internal.js (1404)
+12-27 19:55:23.747  6497  6506 I pp.hoopcam.test: Background young concurrent copying GC freed 55560(2731KB) AllocSpace objects, 0(0B) LOS objects, 42% free, 3923KB/6783KB, paused 16.052ms,15us total 27.254ms
+12-27 19:55:28.085  6497  6506 I pp.hoopcam.test: Background young concurrent copying GC freed 50884(2586KB) AllocSpace objects, 0(0B) LOS objects, 35% free, 4345KB/6783KB, paused 8.501ms,56us total 44.760ms
+12-27 19:55:32.716  1764  1826 I MediaProvider: Open with lower FS for /storage/emulated/0/Movies/HoopCam/.pending-1799006132-hoopcam-2026-12-27-19-55.webm. Uid: 10193
+12-27 19:55:32.802  1764  1826 I MediaProvider: Open with lower FS for /storage/emulated/0/Movies/HoopCam/.pending-1799006132-hoopcam-2026-12-27-19-55.webm. Uid: 10193
+12-27 19:55:32.859  1764  1826 I MediaProvider: Open with lower FS for /storage/emulated/0/Movies/HoopCam/.pending-1799006132-hoopcam-2026-12-27-19-55.webm. Uid: 10193
+12-27 19:55:32.863  1764  1826 D MediaProvider: Moving /storage/emulated/0/Movies/HoopCam/.pending-1799006132-hoopcam-2026-12-27-19-55.webm to /storage/emulated/0/Movies/HoopCam/hoopcam-2026-12-27-19-55.webm
+12-27 19:55:36.781  6563  6589 E chromium: [ERROR:chrome_debug_urls.cc(209)] Intentionally crashing (with null pointer dereference) because user navigated to chrome://crash/
+12-27 19:55:36.794  6847  6847 W linker64: type=1400 audit(0.0:94): avc:  denied  { search } for  name="tests" dev="dm-40" ino=65540 scontext=u:r:untrusted_app:s0:c193,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=app.hoopcam.test
+12-27 19:55:36.794  6847  6847 W linker64: type=1400 audit(0.0:95): avc:  denied  { search } for  name="tests" dev="dm-40" ino=65540 scontext=u:r:untrusted_app:s0:c193,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=app.hoopcam.test
+12-27 19:55:36.794  6847  6847 W linker64: type=1400 audit(0.0:96): avc:  denied  { search } for  name="tests" dev="dm-40" ino=65540 scontext=u:r:untrusted_app:s0:c193,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=app.hoopcam.test
+12-27 19:55:36.794  6847  6847 W linker64: type=1400 audit(0.0:97): avc:  denied  { search } for  name="tests" dev="dm-40" ino=65540 scontext=u:r:untrusted_app:s0:c193,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=app.hoopcam.test
+12-27 19:55:36.846  6847  6847 W linker64: type=1400 audit(0.0:98): avc:  denied  { read } for  name="u:object_r:userdebug_or_eng_prop:s0" dev="tmpfs" ino=320 scontext=u:r:untrusted_app:s0:c193,c256,c512,c768 tcontext=u:object_r:userdebug_or_eng_prop:s0 tclass=file permissive=0 app=app.hoopcam.test
+12-27 19:55:37.421  6847  6847 W chromium: [1227/195537.421184:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.421  6847  6847 W chromium: [1227/195537.421859:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.422  6847  6847 W chromium: [1227/195537.422120:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.422  6847  6847 W chromium: [1227/195537.422455:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.422  6847  6847 W chromium: [1227/195537.422784:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.423  6847  6847 W chromium: [1227/195537.423079:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.423  6847  6847 W chromium: [1227/195537.423299:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.423  6847  6847 W chromium: [1227/195537.423515:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.423  6847  6847 W chromium: [1227/195537.423728:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.423  6847  6847 W chromium: [1227/195537.423938:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.424  6847  6847 W chromium: [1227/195537.424128:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.424  6847  6847 W chromium: [1227/195537.424315:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.424  6847  6847 W chromium: [1227/195537.424501:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.424  6847  6847 W chromium: [1227/195537.424695:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.424  6847  6847 W chromium: [1227/195537.424925:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.425  6847  6847 W chromium: [1227/195537.425120:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.425  6847  6847 W chromium: [1227/195537.425361:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.425  6847  6847 W chromium: [1227/195537.425553:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.425  6847  6847 W chromium: [1227/195537.425771:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.425  6847  6847 W chromium: [1227/195537.425951:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.426  6847  6847 W chromium: [1227/195537.426149:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.426  6847  6847 W chromium: [1227/195537.426367:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.426  6847  6847 W chromium: [1227/195537.426602:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.426  6847  6847 W chromium: [1227/195537.426841:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.427  6847  6847 W chromium: [1227/195537.427086:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.427  6847  6847 W chromium: [1227/195537.427296:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.427  6847  6847 W chromium: [1227/195537.427503:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.427  6847  6847 W chromium: [1227/195537.427699:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.427  6847  6847 W chromium: [1227/195537.427957:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.428  6847  6847 W chromium: [1227/195537.428190:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-27 19:55:37.435  6847  6847 E chromium: [1227/195537.435375:ERROR:ptrace_client.cc(363)] Broker Open: access denied
+12-27 19:55:37.510  6847  6847 E chromium: [1227/195537.510273:ERROR:socket.cc(182)] incorrect payload size 0
+12-27 19:55:37.694  6563  6589 F DEBUG   : Cmdline: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 19:55:37.694  6563  6589 F DEBUG   : pid: 6563, tid: 6589, name: CrRendererMain  >>> com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 <<<
+12-27 19:55:37.754   545  2032 I ActivityManager: Process com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 6563) has died: fg  BTOP
+12-27 19:55:37.754   545  2032 W ActivityManager: Scheduling restart of crashed service app.hoopcam.test/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-27 19:55:37.775  6497  6497 E chromium: [ERROR:aw_browser_terminator.cc(156)] Renderer process (6563) crash detected (code 11).
+12-27 19:55:37.776  6497  6497 I ActivityThread: Schedule relaunch activity: app.hoopcam.MainActivity
+12-27 19:55:37.788   545   989 D CoreBackPreview: Window{1d97115 u0 app.hoopcam.test/app.hoopcam.MainActivity}: Setting back callback null
+12-27 19:55:37.821   545   575 I ActivityManager: Start proc 6852:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i4 for  {app.hoopcam.test/org.chromium.content.app.SandboxedProcessService0:1}
+12-27 19:55:37.898  6852  6852 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1
+12-27 19:55:37.953   545   989 I WindowManager: finishDrawing of relaunch: Window{1d97115 u0 app.hoopcam.test/app.hoopcam.MainActivity} 177ms
+12-27 19:55:37.982  6497  6554 E chromium: [ERROR:directory_reader_posix.cc(42)] opendir /data/user/0/app.hoopcam.test/cache/WebView/Crashpad/attachments/288ab276-f163-4695-90b7-c21698bc6d10: No such file or directory (2)
+12-27 19:55:44.818   545  2146 I ActivityManager: Force stopping app.hoopcam.test appid=10193 user=0: from pid 6885
+12-27 19:55:44.819   545  2146 I ActivityManager: Killing 6497:app.hoopcam.test/u0a193 (adj 0): stop app.hoopcam.test due to from pid 6885
+12-27 19:55:44.819   545  2146 I ActivityManager: Killing 6852:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a193i4 (adj 0): isolated not needed
+12-27 19:55:44.819   545  2146 W ActivityTaskManager: Force removing ActivityRecord{452ce23 u0 app.hoopcam.test/app.hoopcam.MainActivity t10 f}}: app died, no saved state
+12-27 19:55:44.820   911   952 V WindowManagerShell: Transition requested: android.os.BinderProxy@cf0176c TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.hoopcam.test/app.hoopcam.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.hoopcam.test/app.hoopcam.MainActivity} numActivities=0 lastActiveTime=145755 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@2e51135} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 19:55:44.827   545  2146 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{452ce23 u0 app.hoopcam.test/app.hoopcam.MainActivity t10} (client)' was disposed without first being removed with the input manager!
+12-27 19:55:44.851   545   988 I WindowManager: WIN DEATH: Window{1d97115 u0 app.hoopcam.test/app.hoopcam.MainActivity}
+12-27 19:55:44.851   545   991 I ImeTracker: app.hoopcam.test:573fcef6: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-27 19:55:44.851   545   991 I ImeTracker: app.hoopcam.test:573fcef6: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 19:55:44.851   545   991 D AutofillSession: handling death of Token{4628d4c ActivityRecord{452ce23 u0 app.hoopcam.test/app.hoopcam.MainActivity t10 f} isExiting}} when saving=false
+12-27 19:55:44.857   545   988 W InputManager-JNI: Input channel object '1d97115 app.hoopcam.test/app.hoopcam.MainActivity (client)' was disposed without first being removed with the input manager!
+12-27 19:55:44.867  1137  1137 D CarrierSvcBindHelper: onHandleForceStop: [app.hoopcam.test]
+12-27 19:55:44.877   545   566 W WindowManager: Failed to deliver inset control state change to w=Window{1d97115 u0 app.hoopcam.test/app.hoopcam.MainActivity EXITING}
+12-27 19:55:44.884   545  1757 V ActivityManager: Got obituary of 6497:app.hoopcam.test
+12-27 19:55:44.924   545   823 V SplashScreenExceptionList: SplashScreen checking exception for package app.hoopcam.test (target sdk:34) -> false
+12-27 19:55:44.924   545   823 I ActivityTaskManager: Add Task{4229f20 #10 type=standard A=10193:app.hoopcam.test} to hidden list because adding Task{605947d #11 type=standard A=10193:app.hoopcam.test}
+12-27 19:55:44.927   545   823 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.hoopcam.test/app.hoopcam.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 19:55:44.945   545  1245 D CoreBackPreview: Window{25bfb79 u0 Splash Screen app.hoopcam.test}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@56f051f, mPriority=0, mIsAnimationCallback=false}
+12-27 19:55:44.949   545   575 I ActivityManager: Start proc 6896:app.hoopcam.test/u0a193 for next-top-activity {app.hoopcam.test/app.hoopcam.MainActivity}
+12-27 19:55:45.161  6896  6896 I pp.hoopcam.test: Late-enabling -Xcheck:jni
+12-27 19:55:45.184  6896  6896 I pp.hoopcam.test: Using CollectorTypeCC GC.
+12-27 19:55:45.185  6896  6896 W pp.hoopcam.test: Unexpected CPU variant for x86: x86_64.
+12-27 19:55:45.185  6896  6896 W pp.hoopcam.test: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 19:55:45.243  6896  6896 W ziparchive: Unable to open '/data/app/~~l-znQRp3pnK0Bf7HIt4qkw==/app.hoopcam.test-1acMOrUqzwpgtyikUIia0Q==/base.dm': No such file or directory
+12-27 19:55:45.243  6896  6896 W ziparchive: Unable to open '/data/app/~~l-znQRp3pnK0Bf7HIt4qkw==/app.hoopcam.test-1acMOrUqzwpgtyikUIia0Q==/base.dm': No such file or directory
+12-27 19:55:45.249  6896  6896 D nativeloader: Configuring clns-6 for other apk /data/app/~~l-znQRp3pnK0Bf7HIt4qkw==/app.hoopcam.test-1acMOrUqzwpgtyikUIia0Q==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~l-znQRp3pnK0Bf7HIt4qkw==/app.hoopcam.test-1acMOrUqzwpgtyikUIia0Q==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.hoopcam.test
+12-27 19:55:45.260   545   562 V WindowManager: Sent Transition #11 createdAt=12-27 19:55:44.819 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.hoopcam.test/app.hoopcam.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.hoopcam.test/app.hoopcam.MainActivity} numActivities=0 lastActiveTime=145755 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{5849a66 Task{4229f20 #10 type=standard A=10193:app.hoopcam.test}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 19:55:45.260   545   562 V WindowManager:     info={id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{7dfa922 Task{605947d #11 type=standard A=10193:app.hoopcam.test}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=11)/@0x890c104 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{5849a66 Task{4229f20 #10 type=standard A=10193:app.hoopcam.test}}} m=CLOSE f=NONE leash=Surface(name=Task=10)/@0x27dd7a8 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-27 19:55:45.261   545   566 W WindowManager: Failed to deliver inset control state change to w=Window{1d97115 u0 app.hoopcam.test/app.hoopcam.MainActivity EXITING}
+12-27 19:55:45.268   545   566 W WindowManager: Failed to deliver inset control state change to w=Window{1d97115 u0 app.hoopcam.test/app.hoopcam.MainActivity EXITING}
+12-27 19:55:45.275  6896  6896 V GraphicsEnvironment: ANGLE GameManagerService for app.hoopcam.test: false
+12-27 19:55:45.275  6896  6896 V GraphicsEnvironment: app.hoopcam.test is not listed in per-application setting
+12-27 19:55:45.359  6896  6896 W pp.hoopcam.test: Entry not found
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{dcff8aa com.android.cts.priv.ctsshim/10188} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{cccdc9b com.google.android.youtube/10139} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{b8d6547 com.android.internal.display.cutout.emulation.corner/10024} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{bf9f174 com.android.internal.display.cutout.emulation.double/10051} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{9535838 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{add011 com.google.android.onetimeinitializer/10125} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{d8cf576 com.google.android.ext.shared/10101} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{17eb0e0 com.android.internal.systemui.navbar.gestural_wide_back/10005} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{712a777 com.android.virtualmachine.res/10184} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{f01bfe4 com.google.android.federatedcompute/10172} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{cdbb63f com.android.managedprovisioning.auto_generated_rro_product__/10021} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{ecdfb0c com.android.carrierconfig.auto_generated_rro_vendor__/10076} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{779bc55 com.android.systemui.emulation.pixel_3_xl/10032} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{4f5466a com.android.systemui.emulation.pixel_4_xl/10059} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{7df775b com.android.systemui.emulation.pixel_fold/10006} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{be5bbf8 com.android.simappdialog.auto_generated_rro_product__/10034} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{a8e5c4d com.android.htmlviewer/10115} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{f4af302 com.google.android.health.connect.backuprestore/10175} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{e942e37 com.android.systemui.auto_generated_rro_product__/10033} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{e804413 com.google.android.apps.messaging/10131} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{b0cf650 com.google.android.soundpicker/10136} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{89438c2 com.google.android.marvin.talkbackoverlay/10077} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{9717049 com.google.android.configupdater/10130} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{1901210 com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{838c109 com.android.internal.emulation.pixel_6_pro/10018} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{f11f0e com.android.internal.emulation.pixel_7_pro/10013} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{f4ad2f com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{64c3f3c com.android.internal.emulation.pixel_3a/10053} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{e2364c5 com.android.internal.emulation.pixel_4a/10008} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{3241e1a com.android.internal.emulation.pixel_6a/10022} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{9a8ed4b com.android.internal.emulation.pixel_7a/10030} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{83c1328 com.google.android.overlay.googlewebview/10049} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{6f93d4e com.google.android.hotspot2.osulogin/10187} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{1210e6f com.android.simappdialog/10112} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{2171327 com.android.internal.display.cutout.emulation.hole/10073} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{2d339d4 com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{d86677d com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{653277c com.android.camera2/10147} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{157bac3 com.android.systemui.auto_generated_rro_vendor__/10078} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{d57c805 com.google.android.deskclock/10152} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{c96fe79 com.android.internal.systemui.navbar.twobutton/10019} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{62fe05a com.google.android.as/10127} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{85a228b com.google.android.gm/10142} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{1bbef6c com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{9800935 com.android.systemui.emulation.pixel_3/10016} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{25041ca com.android.systemui.emulation.pixel_4/10038} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{c73bf3b com.android.systemui.emulation.pixel_5/10071} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{42e9658 com.android.systemui.emulation.pixel_6/10074} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{9b503b1 com.android.systemui.emulation.pixel_7/10072} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{518b096 com.android.systemui.emulation.pixel_8/10070} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{b551417 com.android.nfc.auto_generated_rro_product__/10027} BLOCKED
+12-27 19:55:45.364   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{7693f68 com.android.printspooler/10104} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{c6529ed com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{4274022 com.google.android.connectivity.resources.goldfish.overlay/10081} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{b91df81 com.android.dreams.basic/10103} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{e0dd870 com.google.android.networkstack.tethering.emulator/10025} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{a7777e9 com.android.providers.settings.auto_generated_rro_product__/10001} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{dfba826 com.google.android.as.oss/10121} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{706f0f com.android.traceur.auto_generated_rro_product__/10011} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{4c65c67 com.google.android.devicelockcontroller/10191} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{746ea14 com.google.android.dialer/10128} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{264b17a com.android.internal.emulation.pixel_3/10046} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{14eed2b com.android.internal.emulation.pixel_4/10060} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{5204588 com.android.internal.emulation.pixel_5/10009} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{31d3b21 com.android.internal.emulation.pixel_6/10037} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{7fc6b46 com.android.internal.emulation.pixel_7/10067} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{d4d3107 com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{3fbf2bd com.google.android.captiveportallogin/10113} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{16a20b2 com.android.musicfx/10088} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{bd25803 com.google.android.apps.docs/10155} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{d4bbaf4 com.google.android.apps.maps/10153} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{4b29380 com.google.android.modulemetadata/10146} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{df9fdb9 com.google.android.markup/10135} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{4e12d59 com.android.providers.settings.auto_generated_rro_vendor__/10080} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{4d595fe com.google.android.rkpdapp/10177} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{c96ff2e com.google.android.contacts/10154} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{bfb93cc com.android.server.telecom.auto_generated_rro_product__/10029} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{cee4615 com.google.android.overlay.googleconfig/10055} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{26d67ac com.android.chrome/10150} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{b09771b com.android.bips.auto_generated_rro_product__/10036} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{933bc75 com.google.android.apps.customization.pixel/10144} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{5f1140a com.google.android.tag/10083} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{5c31f6 com.google.android.overlay.permissioncontroller/10000} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{57cc47b com.google.android.partnersetup/10124} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{c1f5298 com.google.android.apps.wallpaper.nexus/10141} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{e10aaf1 com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{89466d6 com.google.android.nearby.halfsheet/10181} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{f65ae93 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{e092d57 com.google.android.safetycenter.resources/10182} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{e9b1ec9 com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{3e389ce com.android.internal.systemui.navbar.transparent/10028} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{e030044 com.google.android.connectivity.resources/10180} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{d7187fc com.android.providers.contacts.auto_generated_rro_product__/10017} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{9f4052d com.google.android.feedback/10162} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{4481a62 com.google.android.printservice.recommendation/10109} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{48947f3 com.google.android.apps.photos/10140} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{c48c248 com.google.android.calendar/10143} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{b51dcb0 com.google.android.documentsui/10098} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{972de01 com.android.systemui.emulation.pixel_3a_xl/10026} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{b5304a6 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{c27bee7 com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{6c0da94 com.android.systemui.emulation.pixel_8_pro/10003} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{338c729 com.google.mainline.telemetry/10151} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{61ac532 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{e917aae com.android.providers.partnerbookmarks/10100} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{7e6704f com.android.wallpaper.livepicker/10090} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{a2c4c39 com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{12c027e com.android.phone.auto_generated_rro_vendor__/10079} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{f7013dc com.google.mainline.adservices/10137} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{edace5 com.android.imsserviceentitlement/10117} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{dfe93ba com.google.android.healthconnect.controller/10174} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{281c88a com.android.internal.emulation.pixel_2_xl/10014} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{1189efb com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{90e5b18 com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{76e4971 com.android.internal.emulation.pixel_fold/10004} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{243c26b com.android.bookmarkprovider/10114} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{3c82fd7 com.google.android.overlay.pixelconfigcommon/10015} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{21a10c4 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{1cd0bad com.android.systemui.emulation.pixel_3a/10010} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{2aadee2 com.android.systemui.emulation.pixel_4a/10002} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{775f273 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{5097530 com.android.systemui.emulation.pixel_7a/10020} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{5d891c8 com.google.android.settings.intelligence/10118} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{306b4cb com.google.android.projection.gearhead/10123} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{2513261 com.google.android.uwb.resources/10176} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{4f304a8 com.android.cts.ctsshim/10189} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{1f23186 com.google.android.wifi.resources/10185} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{2da1a47 com.google.android.wifi.dialog/10186} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{4c90274 com.google.android.apps.wallpaper/10160} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{20d939d com.google.android.odad/10122} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{bcb3ceb com.android.settings.auto_generated_rro_product__/10031} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{adaba48 com.android.internal.systemui.navbar.gestural/10048} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{b2fe012 com.google.android.apps.youtube.music/10156} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{99413e3 com.android.bluetoothmidiservice/10107} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{99ebcc7 com.android.storagemanager.auto_generated_rro_product__/10023} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{6add1e0 com.google.android.cellbroadcastreceiver/10190} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{7753a1d com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{40cc492 android.auto_generated_rro_product__/10069} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{8405e63 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{134cc99 com.google.android.inputmethod.latin/10145} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{fb05b19 android.auto_generated_rro_vendor__/10075} BLOCKED
+12-27 19:55:45.365   545  1757 I AppsFilter: interaction: PackageSetting{6861821 app.hoopcam.test/10193} -> PackageSetting{127eb5e com.google.android.apps.restore/10119} BLOCKED
+12-27 19:55:45.380  6896  6896 W pp.hoopcam.test: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-27 19:55:45.381  6896  6896 W pp.hoopcam.test: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-27 19:55:45.381  6896  6896 W pp.hoopcam.test: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-27 19:55:45.381  6896  6896 W pp.hoopcam.test: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-27 19:55:45.381  6896  6896 W pp.hoopcam.test: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-27 19:55:45.384   545  1757 W WindowManager: Exception thrown during dispatchAppVisibility Window{1d97115 u0 app.hoopcam.test/app.hoopcam.MainActivity EXITING}
+12-27 19:55:45.447   545   575 I ActivityManager: Start proc 6932:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {app.hoopcam.test/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 19:55:45.460  6932  6932 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 19:55:45.555  6896  6948 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-27 19:55:45.606  6896  6947 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/app.hoopcam.test/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 19:55:45.606  6896  6947 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 19:55:45.686   545  1245 D CoreBackPreview: Window{56f989 u0 app.hoopcam.test/app.hoopcam.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ef456f9, mPriority=0, mIsAnimationCallback=false}
+12-27 19:55:45.940   545   562 W ziparchive: Unable to open '/data/app/~~l-znQRp3pnK0Bf7HIt4qkw==/app.hoopcam.test-1acMOrUqzwpgtyikUIia0Q==/base.dm': No such file or directory
+12-27 19:55:45.940   545   562 I ActivityTaskManager: Displayed app.hoopcam.test/app.hoopcam.MainActivity for user 0: +1s20ms
+12-27 19:55:45.975   545   823 D CoreBackPreview: Window{25bfb79 u0 Splash Screen app.hoopcam.test EXITING}: Setting back callback null
+12-27 19:55:45.979   545  1757 W InputManager-JNI: Input channel object '25bfb79 Splash Screen app.hoopcam.test (client)' was disposed without first being removed with the input manager!
+12-27 19:55:46.044   545   823 I ImeTracker: app.hoopcam.test:c1e9776f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 19:55:46.050   545   823 I ImeTracker: app.hoopcam.test:c1e9776f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 19:55:46.052  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.hoopcam.test fieldId=0 fieldName=null extras=null}, false)
