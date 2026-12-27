@@ -17,6 +17,8 @@ export const settings = {
 };
 // Names the player never changed follow the language.
 settings.names = settings.names.map((n, i) => (/^(لاعب|Player) \d$/.test(n) ? [t('لاعب 1'), t('لاعب 2')][i] : n));
+// An older version could switch to the slow mode by mistake when a game ended.
+if (!settings.healed) Object.assign(settings, { healed: true, delegate: 'GPU', picked: null });
 export const saveSettings = () => write('hoopcam.v3', settings);
 
 export const sessions = () => read('hoopcam.sessions', []);

@@ -21,6 +21,7 @@ export class Vision {
   }
 
   reset() {
+    this.round = (this.round ?? 0) + 1;
     this.people = [];
     this.ball = null;
     this.holders = [];
@@ -89,7 +90,7 @@ export class Vision {
   }
 
   async look(used, t) {
-    const started = performance.now();
+    const started = performance.now(), round = this.round;
     // Around the hoop while a shot is in the air, otherwise the hoop and the court in turns.
     // One of the court looks goes closer to the players, to see the ball in their hands.
     const zoomed = this.rim && (this.tracker.shot ? this.turn % 5 !== 4 : this.turn % 2 === 1);
@@ -98,7 +99,7 @@ export class Vision {
     const { video, snap } = this;
     this.takeSnap();
     const found = await used.detect(video, zoomed ? this.zoomArea() : close ?? this.fullArea());
-    if (used !== this.detector) return;
+    if (used !== this.detector || round !== this.round || !video.videoWidth) return; // stopped meanwhile
 
     const balls = found.filter((d) => d.type === 'ball' && d.score >= BALL_SCORE && !this.isFixed(d, t))
       .sort((a, b) => b.score - a.score);
