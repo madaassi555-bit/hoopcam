@@ -1,33 +1,29 @@
-<div dir="rtl">
-
 # HoopCam 1v1
 
-التلفون بيعدّ شوتات الباسكت وبيحسب نتيجة 1 ضد 1. ببلاش، وكله بيشتغل جوّا التلفون.
+Your phone counts your basketball shots and keeps the score of a 1 on 1 game. Free, and the AI runs entirely on the phone.
 
-**الموقع:** https://hoopcam.vercel.app
+- **Website:** https://hoopcam.vercel.app
+- **Android app:** [download HoopCam.apk](https://github.com/madaassi555-bit/hoopcam/releases/latest/download/HoopCam.apk)
 
-## كيف تستعمله
+## How to use it
 
-1. افتح الموقع بـ Chrome (أندرويد) أو Safari (آيفون).
-2. اختار: تمرين حر، 1 ضد 1، عدّ تنازلي، أو تحت الضغط.
-3. سند التلفون بالعرض، وحط المربع عالطارة.
-4. حط 4 نقط على زوايا المنطقة المدهونة، ليعرف من وين شتت.
-5. بـ 1 ضد 1: كبّس على كل لاعب، ليحفظ لون بلوزته.
-6. العب وما تكبّس شي. الشوتات يلي مش أكيدة بتراجعها بعد اللعب.
-7. بالآخر بيعمل هايلايت لحاله، وبيضل محفوظ مع الكليبات عالتلفون.
+1. Open the website in Chrome (Android) or Safari (iPhone), or open the Android app. For English, press **English** at the top of the home page.
+2. Choose Free practice, 1 on 1, Countdown or Pressure.
+3. Lean the phone sideways so the hoop is in view, and put the box on the rim.
+4. Put 4 dots on the corners of the painted area, so it knows where you shot from.
+5. In 1 on 1, tap each player so it remembers their shirt colour.
+6. Play and press nothing. Shots it is not sure about can be checked after the game.
+7. At the end it makes a highlight by itself, and keeps it on the phone with the clips.
 
-## تطبيق الأندرويد
+## Android app
 
-نفس الموقع بس تطبيق لحاله: بلا Chrome وبلا إنترنت، والهايلايت بينحفظ بالاستوديو. بدو أندرويد 10 أو أجدد.
-آخر نسخة: https://github.com/madaassi555-bit/hoopcam/releases/latest
+The same as the website, but as its own app: no Chrome and no internet needed, and highlights are saved in the gallery. Needs Android 10 or newer.
 
-اللغة (عربي أو English) بتتغيّر من الزر فوق بالصفحة الرئيسية.
+To install it, download the file above, open it, and allow installing from this source if Android asks. All versions are on the [releases page](https://github.com/madaassi555-bit/hoopcam/releases).
 
-## كيف بيتحدّث
+## Updates
 
-الكود على GitHub، وVercel مربوط عليه. كل تعديل بينرفع بيوصل عالموقع لحاله بعد شوي.
-
-</div>
+The website updates by itself from this repository through Vercel. The Android app is built and published by GitHub Actions. Install a new version over the old one to keep your games and clips.
 
 ## For developers
 
