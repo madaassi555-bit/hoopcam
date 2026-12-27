@@ -4,7 +4,6 @@ import { loadModel } from './model-store.js';
 // Pinned on purpose: versions 1.0+ send usage metrics to Google, this one does not.
 const LIB = 'https://unpkg.com/@mediapipe/tasks-vision@0.10.35';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite';
-const SIZE = 640;
 
 let library; // loaded once, shared by every detector
 function loadLibrary() {
@@ -41,24 +40,16 @@ export async function createMediaPipe(wantedDelegate, onProgress) {
     task = await build(delegate);
   }
 
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = SIZE;
-  const ctx = canvas.getContext('2d');
-
   return {
     delegate,
-    async detect(source, area) {
-      ctx.fillStyle = 'rgb(114,114,114)';
-      ctx.fillRect(0, 0, SIZE, SIZE);
-      ctx.drawImage(source, area.x, area.y, area.size, area.size, 0, 0, SIZE, SIZE);
-      const k = area.size / SIZE;
-      return task.detect(canvas).detections.map((d) => ({
+    async detect(picture) {
+      return task.detect(picture).detections.map((d) => ({
         type: d.categories[0].categoryName === 'person' ? 'person' : 'ball',
         score: d.categories[0].score,
-        x: area.x + d.boundingBox.originX * k,
-        y: area.y + d.boundingBox.originY * k,
-        w: d.boundingBox.width * k,
-        h: d.boundingBox.height * k,
+        x: d.boundingBox.originX,
+        y: d.boundingBox.originY,
+        w: d.boundingBox.width,
+        h: d.boundingBox.height,
       }));
     },
     close: () => task.close(),

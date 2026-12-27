@@ -45,17 +45,14 @@ export async function createYolo(wantedDelegate, onProgress) {
     session = await open(delegate);
   }
 
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = SIZE;
+  const canvas = globalThis.OffscreenCanvas ? new OffscreenCanvas(SIZE, SIZE) : Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const input = new Float32Array(3 * SIZE * SIZE);
 
   return {
     delegate,
-    async detect(source, area) {
-      ctx.fillStyle = 'rgb(114,114,114)';
-      ctx.fillRect(0, 0, SIZE, SIZE);
-      ctx.drawImage(source, area.x, area.y, area.size, area.size, 0, 0, SIZE, SIZE);
+    async detect(picture) {
+      ctx.drawImage(picture, 0, 0);
       const { data } = ctx.getImageData(0, 0, SIZE, SIZE);
       const n = SIZE * SIZE;
       for (let i = 0, p = 0; i < n; i++, p += 4) {
@@ -65,13 +62,13 @@ export async function createYolo(wantedDelegate, onProgress) {
       }
       const tensor = new ort.Tensor('float32', input, [1, 3, SIZE, SIZE]);
       const out = await session.run({ pixel_values: tensor });
-      return decode(out, area);
+      return decode(out);
     },
     close: () => session.release(),
   };
 }
 
-function decode(out, area) {
+function decode(out) {
   const found = [];
   const logits = out.logits.data;
   const boxes = out.pred_boxes.data; // centre x, centre y, width, height, from 0 to 1
@@ -86,10 +83,10 @@ function decode(out, area) {
     found.push({
       type: person >= ball ? 'person' : 'ball',
       score,
-      x: area.x + (cx - w / 2) * area.size,
-      y: area.y + (cy - h / 2) * area.size,
-      w: w * area.size,
-      h: h * area.size,
+      x: (cx - w / 2) * SIZE,
+      y: (cy - h / 2) * SIZE,
+      w: w * SIZE,
+      h: h * SIZE,
     });
   }
   return found;

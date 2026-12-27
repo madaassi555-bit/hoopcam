@@ -1,331 +1,900 @@
-// Phase 1: open the camera (or a video file), detect the ball and people, show fps.
+// Screens and buttons. The thinking happens in vision.js (camera) and game.js (score).
 import { createDetector } from './detector.js';
+import { Vision, rgbToLab, labDistance } from './vision.js';
+import { Game, MODES, statsOf, debrief, percent } from './game.js';
+import { homography, PAINT, ZONES, zoneOf } from './geometry.js';
+import { courtCanvas, spotAt } from './court.js';
+import { Coach, COACHES, LEVELS } from './coach.js';
+import { ClipRecorder, extension } from './recorder.js';
+import { ARCS, LOOKS, SHAPES, sizeOf, playClip, exportReel, drawShareCard, shareFile } from './studio.js';
+import { Voice, voiceSupported } from './voice.js';
+import { settings, saveSettings, sessions, saveSession, deleteSession } from './store.js';
 
 const $ = (id) => document.getElementById(id);
-const video = $('video');
-const overlay = $('overlay');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const page = $('page'), video = $('video'), overlay = $('overlay'), dialog = $('dialog');
 const ctx = overlay.getContext('2d');
+const MAX_CLIPS = 80;
 
-const PERSON_SCORE = 0.4;
-const STATS_WINDOW_MS = 5000;
-const ZOOM_SIZE = 0.6;        // side of the zoom square, compared to the picture height
-const FULL_VIEW_EVERY = 4;    // when zoomed, look at the whole picture once every N frames
-const COLORS = { ball: '#ff8a1f', person: '#4fd1e0' };
-
-// ---------- Settings (saved on the phone) ----------
-// zoom: { x, y } from 0 to 1, the point the user tapped, or null for the whole picture.
-const settings = { model: 'yolo26n', delegate: 'GPU', ball: 15, zoom: null };
-try {
-  Object.assign(settings, JSON.parse(localStorage.getItem('hoopcam.v2')));
-} catch { /* storage blocked or corrupt: keep defaults */ }
-
-function saveSettings() {
-  try { localStorage.setItem('hoopcam.v2', JSON.stringify(settings)); } catch { /* ignore */ }
-}
-
-// ---------- State ----------
-let session = 0;        // changes on every start/stop, so old async work can tell it is stale
-let running = false;
-let detector = null;
-let pending = null;     // the analysis in progress, so a model is never closed while working
+const coach = new Coach();
+const voice = new Voice(onVoice);
+let game = null;
+let stream = null, fileUrl = null, recorder = null, wakeLock = null;
+let session = 0, phase = 'off'; // off, calibrate, count, play, paused
+let calib = null;
+let clock = { left: 0, last: 0 };
 let loadId = 0;
-let stream = null;
-let fileUrl = null;
-let wakeLock = null;
-let lastFrameTime = -1;
-let busy = false;       // a frame is being analysed
-let frameCount = 0;
-let people = [];        // from the last look at the whole picture
-let ball = null;
-let lastStatsDraw = 0;
-let history = [];       // { t, ms, ball } for each analysed frame; ball is null when not counted
 
-// ---------- Camera / video file ----------
-async function openCamera() {
-  if (!navigator.mediaDevices?.getUserMedia) throw new Error('insecure');
-  return navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: {
-      facingMode: { ideal: 'environment' },
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-      frameRate: { ideal: 30 },
-    },
-  });
+const vision = new Vision(video, {
+  start: () => {},
+  cancel: () => {},
+  shot: onShot,
+  rebound: ({ team }) => {
+    if (phase !== 'play') return;
+    if (game.two && team) { game.addRebound(team.id, { unsure: team.unsure }); drawBoard(); }
+  },
+  perf: onPerf,
+  view: () => {},
+  error: onDetectorError,
+});
+
+function applySettings() {
+  coach.id = settings.coach;
+  coach.level = settings.level;
+  coach.muted = settings.muted;
+  vision.minGap = settings.saver ? 250 : 0;
+  video.classList.toggle('dim', settings.dim);
+  $('debug').hidden = !settings.debug;
+  saveSettings();
+}
+coach.onLine = (text) => {
+  $('say').textContent = text;
+  $('say').classList.add('on');
+  clearTimeout(coach.hide);
+  coach.hide = setTimeout(() => $('say').classList.remove('on'), 3500);
+};
+
+// ---------- Small helpers ----------
+const options = (map, value) => Object.entries(map)
+  .map(([k, label]) => `<option value="${k}"${k === String(value) ? ' selected' : ''}>${esc(label)}</option>`).join('');
+const minutes = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+const nameOf = (i, g = game) => g.opts.names[i];
+
+function show(html) {
+  $('live').hidden = true;
+  page.hidden = false;
+  page.innerHTML = html;
+  scrollTo(0, 0);
 }
 
-function errorText(err) {
-  if (err.message === 'insecure') return 'الكاميرا بدها رابط آمن بيبلّش بـ https. افتح الموقع من الرابط الصحيح.';
-  switch (err.name) {
-    case 'NotAllowedError': return 'ما في إذن للكاميرا. اسمح للموقع يستعمل الكاميرا من إعدادات المتصفح وجرّب مرة تانية.';
-    case 'NotFoundError': return 'ما لقينا كاميرا عهالجهاز.';
-    case 'NotReadableError': return 'الكاميرا مستعملة بتطبيق تاني. سكّره وجرّب مرة تانية.';
-    default: return `ما قدرنا نشغّل الصورة. جرّب مرة تانية. (${err.name})`;
+function openDialog(html) {
+  dialog.innerHTML = `${html}<button class="wide" data-close>سكّر</button>`;
+  dialog.onclick = (e) => { if (e.target === dialog || e.target.closest('[data-close]')) dialog.close(); };
+  if (!dialog.open) dialog.showModal();
+}
+
+// Connects inputs marked data-set="name" to the saved settings.
+function bindSettings(root, after = () => {}) {
+  for (const el of root.querySelectorAll('[data-set]')) {
+    el.onchange = () => {
+      const key = el.dataset.set;
+      const value = el.type === 'checkbox' ? el.checked : el.dataset.number !== undefined ? Number(el.value) : el.value;
+      if (el.dataset.index !== undefined) settings[key][el.dataset.index] = value || settings[key][el.dataset.index];
+      else settings[key] = value;
+      applySettings();
+      after(key);
+    };
   }
 }
+const check = (key, label) => `<label class="check"><input type="checkbox" data-set="${key}"${settings[key] ? ' checked' : ''}><span>${label}</span></label>`;
 
-async function start(file) {
-  const mySession = ++session;
-  $('error').hidden = true;
-  $('btn-camera').disabled = $('btn-video').disabled = true;
+// ---------- Home ----------
+function home(message = '') {
+  const all = sessions();
+  const shots = all.flatMap((s) => s.events.filter((e) => e.type === 'shot' && (s.opts.mode !== 'duel' || e.player === 0)));
+  const about = { solo: 'شوت على راحتك', duel: 'نتيجة، شوتات، وريباوند', countdown: 'كم وحدة بتفوّت قبل ما يخلص الوقت؟', pressure: 'كل شوت إله وقت' };
+  show(`<header class="top"><h1><bdi dir="ltr">HoopCam 1v1</bdi></h1><button id="help">كيف بيشتغل؟</button></header>
+    ${message ? `<p class="error" role="alert">${esc(message)}</p>` : ''}
+    <div class="modes">${Object.entries(MODES).map(([k, v]) => `<button data-mode="${k}"><b>${v}</b><span>${about[k]}</span></button>`).join('')}</div>
+    ${all.length ? `<h2>أرقامك</h2><div class="numbers"><div><b>${all.length}</b><span>حصص</span></div>
+      <div><b>${shots.length}</b><span>شوتات</span></div><div><b>${percent(shots.filter((e) => e.made).length, shots.length)}%</b><span>نسبة</span></div></div>
+      <h2>الحصص</h2><div class="list">${all.slice(0, 40).map((s) => `<button data-session="${s.id}"><span>${MODES[s.opts.mode]}<small>${new Date(s.id).toLocaleDateString('ar-LB', { day: 'numeric', month: 'long' })}</small></span><b dir="ltr">${resultText(s)}</b></button>`).join('')}</div>`
+    : '<p class="muted">بعد أول حصة، بتلاقي هون أرقامك وخريطة شوتاتك.</p>'}`);
+  $('help').onclick = help;
+  for (const b of page.querySelectorAll('[data-mode]')) b.onclick = () => { settings.mode = b.dataset.mode; setup(); };
+  for (const b of page.querySelectorAll('[data-session]')) b.onclick = () => summary(all.find((s) => s.id === Number(b.dataset.session)));
+}
+
+function resultText(s) {
+  if (s.opts.mode === 'duel') return `${statsOf(s.events, 0).points} - ${statsOf(s.events, 1).points}`;
+  const t = statsOf(s.events);
+  return `${t.made}/${t.all}`;
+}
+
+function help() {
+  openDialog(`<h2>كيف بيشتغل؟</h2><ol>
+    <li>سند التلفون بالعرض على شنطة، قنينة، أو ترايبود. لازم تبيّن السلة والأرض قدّامها.</li>
+    <li>حط المربع عالطارة. مرة وحدة، وما بقى تحرّك التلفون.</li>
+    <li>حط 4 نقط على زوايا المنطقة المدهونة. هيك بيعرف من وين شتت.</li>
+    <li>العب. هو بيعدّ وبيحكي. إذا غلط، صلّحها من الأزرار أو من السجل.</li></ol>
+    <h3>لتطلع النتيجة أحسن</h3><ul>
+    <li>ما توجّه الكاميرا عالشمس.</li><li>بـ 1 ضد 1، البسوا لونين مختلفين كتير.</li>
+    <li>أحسن مطرح: قدّام السلة أو بزاوية، مش من تحتها.</li><li>جيب باور بنك.</li></ul>
+    <p class="muted">الصورة ما بتطلع من تلفونك. أول مرة بدها إنترنت لتحميل الذكاء الاصطناعي.</p>`);
+}
+
+// ---------- Setup ----------
+function setup() {
+  const s = settings, duel = s.mode === 'duel';
+  const player = (i) => `<div class="player"><input data-set="names" data-index="${i}" value="${esc(s.names[i])}" maxlength="14" aria-label="اسم اللاعب ${i + 1}">
+    <input type="color" data-set="colours" data-index="${i}" value="${s.colours[i]}" aria-label="لون اللاعب ${i + 1}"></div>`;
+  show(`<header class="top"><h1>${MODES[s.mode]}</h1><button id="back">رجوع</button></header>
+    ${duel ? `<h2>اللاعبين</h2>${player(0)}${player(1)}
+      <label>لعب لـ<select data-set="target" data-number>${options({ 7: '7', 11: '11', 15: '15', 21: '21', '00': 'بلا حد' }, s.target || '00')}</select></label>
+      ${check('winBy2', 'لازم فرق نقطتين للفوز')}
+      <label>الحساب<select data-set="scoring">${options({ normal: 'عادي: 2 و 3', street: 'ستريت بول: 1 و 2' }, s.scoring)}</select></label>` : ''}
+    ${s.mode === 'countdown' ? `<label>المدة<select data-set="seconds" data-number>${options({ 30: '30 ثانية', 60: 'دقيقة', 120: 'دقيقتين', 300: '5 دقايق' }, s.seconds)}</select></label>` : ''}
+    ${s.mode === 'pressure' ? `<label>وقت كل شوت<select data-set="clock" data-number>${options({ 5: '5 ثواني', 8: '8 ثواني', 14: '14 ثانية', 24: '24 ثانية' }, s.clock)}</select></label>` : ''}
+    <h2>الكوتش</h2>
+    <label>مين بيحكي؟<select data-set="coach">${options(Object.fromEntries(Object.entries(COACHES).map(([k, c]) => [k, c.name])), s.coach)}</select></label>
+    <label>قديش بيحكي؟<select data-set="level">${options(LEVELS, s.level)}</select></label>
+    ${check('clips', 'سجّل كليب لكل شوت')}
+    ${voiceSupported ? `${check('voice', 'تحكّم بالصوت')}<p class="muted">قول: «يلا»، «وقّف»، «رجّع»، «النتيجة»، «خلص». هالميزة ممكن تبعت صوتك لـ Google أو Apple ليفهموه.</p>` : ''}
+    <button id="go" class="primary wide">افتح الكاميرا</button>
+    <button id="use-file" class="wide">جرّب على فيديو من التلفون</button>`);
+  bindSettings(page);
+  $('back').onclick = () => home();
+  $('go').onclick = () => open();
+  $('use-file').onclick = () => $('file').click();
+}
+$('file').onchange = (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (file) open(file);
+};
+
+// ---------- Camera ----------
+function errorText(err) {
+  return {
+    insecure: 'الكاميرا بدها رابط آمن بيبلّش بـ https.',
+    NotAllowedError: 'ما في إذن للكاميرا. اسمح للموقع يستعملها من إعدادات المتصفح وجرّب مرة تانية.',
+    NotFoundError: 'ما لقينا كاميرا عهالجهاز.',
+    NotReadableError: 'الكاميرا مستعملة بتطبيق تاني. سكّره وجرّب مرة تانية.',
+  }[err.message === 'insecure' ? 'insecure' : err.name] ?? `ما قدرنا نشغّل الصورة. جرّب مرة تانية. (${err.name})`;
+}
+
+async function open(file) {
+  coach.unlock(); // needs the tap that brought us here
+  const mine = ++session;
+  page.hidden = true; // some phones do not start a video that is not on the screen
+  $('live').hidden = false;
   try {
     if (file) {
       fileUrl = URL.createObjectURL(file);
-      video.srcObject = null;
       video.src = fileUrl;
-      video.loop = true;
     } else {
-      stream = await openCamera();
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('insecure');
+      const got = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+      });
+      if (mine !== session) { got.getTracks().forEach((t) => t.stop()); return; }
+      stream = got;
       video.srcObject = stream;
-      // The phone can take the camera away (a call, another app).
       stream.getVideoTracks()[0].addEventListener('ended', () => {
-        if (mySession === session) stop('الكاميرا وقفت. شغّلها مرة تانية.');
+        if (mine !== session) return;
+        if (game) finish(); else { closeCamera(); home('الكاميرا وقفت. شغّلها مرة تانية.'); }
       });
     }
     await video.play();
   } catch (err) {
     console.error(err);
-    stop(errorText(err));
+    closeCamera();
+    home(errorText(err));
     return;
-  } finally {
-    $('btn-camera').disabled = $('btn-video').disabled = false;
   }
-
-  $('start').hidden = true;
-  $('live').hidden = false;
-  running = true;
-  resetResults();
-  lastFrameTime = -1;
+  if (file) video.pause(); // wait on the first picture until the hoop is marked
   keepAwake();
-  requestAnimationFrame(() => loop(mySession));
-  if (!detector) loadDetector();
+  if (!vision.detector) loadDetector();
+  startCalibration();
+  watchFrames(mine);
 }
 
-function stop(message) {
+function closeCamera() {
   session++;
-  running = false;
-  stream?.getTracks().forEach((t) => t.stop());
+  phase = 'off';
+  voice.stop();
+  recorder?.close();
+  recorder = null;
+  const old = stream;
+  setTimeout(() => old?.getTracks().forEach((t) => t.stop()), 1500); // let the last clip finish
   stream = null;
   video.pause();
   video.srcObject = null;
   video.removeAttribute('src');
   if (fileUrl) URL.revokeObjectURL(fileUrl);
   fileUrl = null;
+  vision.reset();
   wakeLock?.release().catch(() => {});
   wakeLock = null;
-  ctx.clearRect(0, 0, overlay.width, overlay.height);
+  for (const id of ['calib', 'hud', 'count', 'ask']) $(id).hidden = true;
   $('live').hidden = true;
-  $('start').hidden = false;
-  $('error').hidden = !message;
-  $('error').textContent = message ?? '';
+  if (dialog.open) dialog.close();
 }
 
-// ---------- Keep the screen on ----------
 async function keepAwake() {
   try {
     const lock = await navigator.wakeLock?.request('screen');
-    if (running) wakeLock = lock;
-    else lock?.release();
-  } catch (err) {
-    console.warn('Wake lock not available', err);
-  }
+    if (phase === 'off') lock?.release(); else wakeLock = lock;
+  } catch (err) { console.warn('Wake lock not available', err); }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || phase === 'off') return;
+  keepAwake();
+  if (!fileUrl || phase === 'play') video.play().catch(() => {});
+});
+video.onended = () => { if (fileUrl && game) setTimeout(() => { if (game) finish(); }, 1500); };
+
+function watchFrames(mine) {
+  let lastTime = -1;
+  const frame = () => {
+    if (mine !== session) return;
+    const fresh = video.currentTime !== lastTime;
+    lastTime = video.currentTime;
+    const t = performance.now();
+    if (fresh && phase === 'play') vision.frame(t);
+    draw();
+    runClock(t);
+    if (video.requestVideoFrameCallback && !video.paused) {
+      // Also a timer, because the clock must go on if the camera stops giving pictures.
+      let called = false;
+      const next = () => { if (!called) { called = true; frame(); } };
+      video.requestVideoFrameCallback(next);
+      setTimeout(next, 200);
+    } else requestAnimationFrame(frame);
+  };
+  frame();
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !running) return;
-  keepAwake(); // the browser drops the lock whenever the page is hidden
-  video.play().catch(() => {});
-});
+// ---------- AI model ----------
+const wantedModel = () => (settings.model === 'auto' ? settings.picked ?? 'yolo26n' : settings.model);
 
-// ---------- Detector ----------
-async function loadDetector() {
+async function loadDetector(quiet = false) {
   const id = ++loadId;
-  const old = detector;
-  detector = null;
-  if (old) (pending ?? Promise.resolve()).finally(() => old.close());
-  resetResults();
-  $('info').textContent = '';
-  $('status').textContent = 'عم نحمّل الذكاء الاصطناعي... أول مرة بتاخد شوي.';
+  const text = (t) => { if (id === loadId && !quiet) $('status').textContent = t; };
+  text('عم نحمّل الذكاء الاصطناعي...');
   try {
-    const next = await createDetector(settings.model, settings.delegate, (part) => {
-      if (id === loadId) $('status').textContent = `عم نحمّل الذكاء الاصطناعي: ${Math.round(part * 100)}٪`;
-    });
-    if (id !== loadId) { next.close(); return; } // settings changed while loading
-    detector = next;
+    const next = await createDetector(wantedModel(), settings.delegate, (part) => text(`عم نحمّل الذكاء الاصطناعي: ${Math.round(part * 100)}٪`));
+    if (id !== loadId) { next.close(); return; }
+    const old = vision.detector;
+    vision.detector = next;
+    vision.times = [];
+    if (old) (vision.pending ?? Promise.resolve()).finally(() => old.close());
     $('status').textContent = '';
   } catch (err) {
-    if (id !== loadId) return;
     console.error(err);
-    $('status').textContent = 'ما تحمّل الذكاء الاصطناعي. تأكد من الإنترنت، كبّس إيقاف وشغّل من جديد.';
+    text('ما تحمّل الذكاء الاصطناعي. تأكد من الإنترنت. فيك تكمّل وتعدّ بالأزرار.');
+    if (!quiet && id === loadId) setTimeout(() => { if (id === loadId) $('status').textContent = ''; }, 6000);
   }
 }
 
-// ---------- Main loop ----------
-function loop(mySession) {
-  if (mySession !== session) return;
-  // Only analyse new video frames, so fps is the real detection rate.
-  if (detector && !busy && video.readyState >= 2 && video.currentTime !== lastFrameTime) {
-    lastFrameTime = video.currentTime;
-    busy = true;
-    const used = detector;
-    pending = analyseFrame(used, mySession).catch((err) => {
-      console.error(err);
-      if (used === detector) detectorFailed();
-    }).finally(() => { busy = false; });
+function onPerf(times) {
+  if (settings.debug) {
+    const mid = [...times].sort((a, b) => a - b)[times.length >> 1];
+    $('debug').textContent = `${wantedModel()} ${vision.detector?.delegate} | ${Math.round(mid)} ms | ${(1000 / mid).toFixed(1)} fps | ${video.videoWidth}x${video.videoHeight}`;
   }
-  requestAnimationFrame(() => loop(mySession));
-}
-
-function detectorFailed() {
-  if (settings.delegate === 'GPU') {
-    // Some phones create the GPU detector fine but fail on the first frame.
-    settings.delegate = 'CPU';
-    $('opt-delegate').value = 'CPU';
-    saveSettings();
-    loadDetector();
-  } else {
-    loadId++;
-    detector = null;
-    $('status').textContent = 'صار خطأ بالتحليل. كبّس إيقاف وشغّل من جديد.';
-  }
-}
-
-function resetResults() {
-  history = [];
-  people = [];
-  ball = null;
-  frameCount = 0;
-}
-
-// Square areas the detector looks at, in video pixels.
-function fullArea() {
-  const { videoWidth: w, videoHeight: h } = video;
-  const size = Math.max(w, h);
-  return { x: (w - size) / 2, y: (h - size) / 2, size };
-}
-
-function zoomArea() {
-  const { videoWidth: w, videoHeight: h } = video;
-  const size = Math.min(w, h) * ZOOM_SIZE;
-  const inside = (centre, length) => Math.min(Math.max(centre * length - size / 2, 0), length - size);
-  return { x: inside(settings.zoom.x, w), y: inside(settings.zoom.y, h), size };
-}
-
-async function analyseFrame(used, mySession) {
-  const t0 = performance.now();
-  const zoomed = settings.zoom && frameCount++ % FULL_VIEW_EVERY !== 0;
-  const found = await used.detect(video, zoomed ? zoomArea() : fullArea());
-  if (used !== detector || mySession !== session) return; // stopped or changed meanwhile
-  const now = performance.now();
-
-  // There is one ball in the game: keep only the most certain one.
-  const seen = found
-    .filter((d) => d.type === 'ball' && d.score >= settings.ball / 100)
-    .sort((a, b) => b.score - a.score)[0] ?? null;
-  if (!zoomed) people = found.filter((d) => d.type === 'person' && d.score >= PERSON_SCORE);
-  // With zoom on, the whole-picture look is for the players, so it does not lower the ball rate.
-  const counted = !settings.zoom || zoomed;
-  if (counted || seen) ball = seen;
-
-  history.push({ t: now, ms: now - t0, ball: counted ? Boolean(seen) : null });
-  while (now - history[0].t > STATS_WINDOW_MS) history.shift();
-
-  drawBoxes(ball ? [...people, ball] : people);
-  if (now - lastStatsDraw > 300) {
-    lastStatsDraw = now;
-    drawStats();
-  }
-}
-
-function drawBoxes(found) {
-  if (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight) {
-    overlay.width = video.videoWidth;
-    overlay.height = video.videoHeight;
-  }
-  ctx.clearRect(0, 0, overlay.width, overlay.height);
-  // Scale lines and text with the video so they look the same at any resolution.
-  const unit = Math.max(overlay.width, overlay.height) / 1280;
-  ctx.font = `bold ${22 * unit}px system-ui, sans-serif`;
-  ctx.textBaseline = 'bottom';
-  ctx.textAlign = 'left';
-  ctx.direction = 'ltr';
-  if (settings.zoom) {
-    const area = zoomArea();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2 * unit;
-    ctx.setLineDash([12 * unit, 8 * unit]);
-    ctx.strokeRect(area.x, area.y, area.size, area.size);
-    ctx.setLineDash([]);
-  }
-  for (const d of found) {
-    ctx.strokeStyle = ctx.fillStyle = COLORS[d.type];
-    ctx.lineWidth = (d.type === 'ball' ? 5 : 3) * unit;
-    ctx.strokeRect(d.x, d.y, d.w, d.h);
-    const label = `${d.type === 'ball' ? 'طابة' : 'لاعب'} ${Math.round(d.score * 100)}%`;
-    const y = Math.max(d.y, 30 * unit);
-    ctx.fillRect(d.x, y - 28 * unit, ctx.measureText(label).width + 10 * unit, 28 * unit);
-    ctx.fillStyle = '#111';
-    ctx.fillText(label, d.x + 5 * unit, y - 2 * unit);
-  }
-}
-
-function drawStats() {
-  const n = history.length;
-  const span = history[n - 1].t - history[0].t;
-  $('s-fps').textContent = n > 1 ? ((n - 1) * 1000 / span).toFixed(1) : '–';
-  $('s-ms').textContent = Math.round(history.reduce((sum, h) => sum + h.ms, 0) / n);
-  const counted = history.filter((h) => h.ball !== null);
-  $('s-ball').textContent = counted.length
-    ? `${Math.round(counted.filter((h) => h.ball).length * 100 / counted.length)}%` : '–';
-  $('s-people').textContent = people.length;
-  $('info').textContent = `${settings.model} · ${detector.delegate} · ${video.videoWidth}×${video.videoHeight}`;
-}
-
-// ---------- Zoom on the hoop ----------
-function setZoom(point) {
-  settings.zoom = point;
+  // The phone chooses for itself: the accurate model if it is fast enough, else the light one.
+  if (settings.model !== 'auto' || settings.picked || times.length < 12) return;
+  const mid = [...times.slice(3)].sort((a, b) => a - b)[(times.length - 3) >> 1];
+  settings.picked = mid > 170 ? 'lite0' : 'yolo26n';
   saveSettings();
-  resetResults();
-  $('btn-unzoom').hidden = !point;
-  $('zoom-hint').hidden = Boolean(point);
+  if (settings.picked === 'lite0') loadDetector(true);
 }
 
-$('overlay').onclick = (e) => {
-  if (!video.videoWidth) return;
-  // The video is centred in the screen with black bars: convert the tap to a video position.
+function onDetectorError(err) {
+  console.error(err);
+  if (settings.delegate === 'GPU') { settings.delegate = 'CPU'; saveSettings(); loadDetector(true); }
+  else { vision.detector = null; $('status').textContent = 'صار خطأ بالتحليل. كمّل بالأزرار.'; }
+}
+
+// ---------- Marking the hoop, the court and the shirts ----------
+function startCalibration() {
+  phase = 'calibrate';
+  const { videoWidth: w, videoHeight: h } = video;
+  const saved = settings.calibration;
+  const at = (p) => ({ x: p.x * w, y: p.y * h });
+  calib = {
+    step: 0,
+    rim: saved ? { ...at(saved.rim), w: saved.rim.w * w, h: saved.rim.h * h } : { x: w * 0.46, y: h * 0.3, w: w * 0.08, h: w * 0.022 },
+    court: (saved?.court ?? [{ x: 0.36, y: 0.62 }, { x: 0.64, y: 0.62 }, { x: 0.74, y: 0.85 }, { x: 0.26, y: 0.85 }]).map(at),
+    useCourt: true, shirts: [], focus: null,
+  };
+  $('hud').hidden = true;
+  $('calib').hidden = false;
+  calibText();
+}
+
+function calibText() {
+  const duel = settings.mode === 'duel';
+  const steps = [
+    ['حط المربع عالطارة', 'جرّه لمطرحه، وكبّره أو صغّره من الزاويتين. لازم يكون على قد الحديدة، بلا الشبكة.', 'هيدي الطارة'],
+    ['حدّد المنطقة المدهونة', '1 و2 على خط آخر الملعب تحت السلة، و3 و4 على خط الفاول.', duel ? 'التالي' : 'يلا نلعب'],
+    [`كبّس على ${settings.names[Math.min(calib.shirts.length, 1)]}`, 'وقفوا التنين قدّام الكاميرا.', null],
+  ];
+  const [title, text, next] = steps[calib.step];
+  $('c-title').textContent = title;
+  $('c-text').textContent = text;
+  $('c-next').hidden = !next;
+  $('c-next').textContent = next ?? '';
+  $('c-skip').hidden = calib.step === 0;
+}
+
+$('c-back').onclick = () => {
+  if (calib.step === 0) { closeCamera(); setup(); return; }
+  calib.step--;
+  calib.shirts = [];
+  calib.boxes = [];
+  calib.useCourt = true;
+  calibText();
+};
+$('c-next').onclick = () => nextStep();
+$('c-skip').onclick = () => {
+  if (calib.step === 1) calib.useCourt = false;
+  if (calib.step === 2) calib.shirts = settings.colours.map(labOfHex);
+  nextStep();
+};
+const labOfHex = (hex) => rgbToLab([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+
+function nextStep() {
+  const last = settings.mode === 'duel' ? 2 : 1;
+  if (calib.step < last) { calib.step++; calibText(); return; }
+  const { videoWidth: w, videoHeight: h } = video;
+  const part = (p) => ({ x: p.x / w, y: p.y / h });
+  settings.calibration = {
+    rim: { ...part(calib.rim), w: calib.rim.w / w, h: calib.rim.h / h },
+    court: calib.useCourt ? calib.court.map(part) : settings.calibration?.court,
+  };
+  saveSettings();
+  vision.configure({
+    rim: calib.rim,
+    court: calib.useCourt ? homography(calib.court, PAINT) : null,
+    shirts: settings.mode === 'duel' ? calib.shirts : null,
+  });
+  $('calib').hidden = true;
+  startGame();
+}
+
+function toVideo(e) {
   const box = overlay.getBoundingClientRect();
-  const scale = Math.min(box.width / video.videoWidth, box.height / video.videoHeight);
-  const x = (e.clientX - box.left - box.width / 2) / (video.videoWidth * scale) + 0.5;
-  const y = (e.clientY - box.top - box.height / 2) / (video.videoHeight * scale) + 0.5;
-  if (x >= 0 && x <= 1 && y >= 0 && y <= 1) setZoom({ x, y });
-};
-$('btn-unzoom').onclick = () => setZoom(null);
+  const k = Math.min(box.width / video.videoWidth, box.height / video.videoHeight);
+  return { x: (e.clientX - box.left - box.width / 2) / k + video.videoWidth / 2, y: (e.clientY - box.top - box.height / 2) / k + video.videoHeight / 2, k };
+}
 
-// ---------- Buttons and settings ----------
-$('btn-camera').onclick = () => start();
-$('btn-video').onclick = () => $('file').click();
-$('file').onchange = (e) => {
-  const file = e.target.files[0];
-  e.target.value = ''; // so the same file can be picked again
-  if (file) start(file);
+// The two handles sit away from the hoop, so a finger does not cover it.
+function rimHandles(k) {
+  const { x, y, w, h } = calib.rim;
+  return [['left', x - 34 / k, y + h + 34 / k], ['right', x + w + 34 / k, y + h + 34 / k]];
+}
+
+overlay.onpointerdown = (e) => {
+  if (phase !== 'calibrate') return;
+  const p = toVideo(e);
+  const { rim } = calib;
+  const reach = 26 / p.k;
+  if (calib.step === 0) {
+    const spots = rimHandles(p.k)
+      .map(([what, x, y]) => ({ what, d: Math.hypot(p.x - x, p.y - y) })).sort((a, b) => a.d - b.d);
+    calib.drag = { what: spots[0].d < reach ? spots[0].what : 'move', p, rim: { ...rim } };
+  } else if (calib.step === 1) {
+    const near = calib.court.map((q, i) => ({ i, d: Math.hypot(p.x - q.x, p.y - q.y) })).sort((a, b) => a.d - b.d)[0];
+    calib.drag = { what: near.i, p, from: { ...calib.court[near.i] } };
+  } else {
+    pickShirt(p);
+    return;
+  }
+  overlay.setPointerCapture(e.pointerId);
 };
-$('btn-stop').onclick = () => stop();
-$('btn-settings').onclick = () => {
-  const open = $('settings').hidden;
-  $('settings').hidden = !open;
-  $('btn-settings').setAttribute('aria-expanded', open);
+async function pickShirt(p) {
+  const mine = calib;
+  if (mine.busy) return;
+  mine.busy = true;
+  const people = await vision.players().catch((err) => { console.error(err); return []; });
+  mine.busy = false;
+  if (mine !== calib || phase !== 'calibrate' || calib.step !== 2) return;
+  const size = (q) => q.w * q.h;
+  const hit = people.filter((q) => p.x > q.x && p.x < q.x + q.w && p.y > q.y && p.y < q.y + q.h).sort((a, b) => size(a) - size(b))[0];
+  if (!hit) {
+    $('c-text').textContent = vision.detector ? 'ما لقطت لاعب هون. كبّس عليه مرة تانية.' : 'الذكاء الاصطناعي بعده عم يتحمّل. نطور شوي.';
+    return;
+  }
+  if (calib.shirts.length && labDistance(calib.shirts[0], hit.lab) < 14) {
+    $('c-text').textContent = 'اللونين قراب كتير من بعض. كبّس على اللاعب التاني، أو غيّروا بلوزة.';
+    return;
+  }
+  calib.shirts.push(hit.lab);
+  calib.boxes = [...(calib.boxes ?? []), hit];
+  if (calib.shirts.length === 2) setTimeout(() => { if (mine === calib && phase === 'calibrate') nextStep(); }, 700);
+  else calibText();
+}
+
+overlay.onpointermove = (e) => {
+  const drag = calib?.drag;
+  if (phase !== 'calibrate' || !drag) return;
+  const p = toVideo(e), dx = p.x - drag.p.x, dy = p.y - drag.p.y;
+  if (calib.step === 1) { calib.court[drag.what] = calib.focus = { x: drag.from.x + dx, y: drag.from.y + dy }; return; }
+  const r = drag.rim, min = video.videoWidth * 0.012;
+  if (drag.what === 'move') Object.assign(calib.rim, { x: r.x + dx, y: r.y + dy });
+  if (drag.what === 'right') Object.assign(calib.rim, { w: Math.max(min, r.w + dx), h: Math.max(min * 0.3, r.h + dy) });
+  if (drag.what === 'left') {
+    const w = Math.max(min, r.w - dx);
+    Object.assign(calib.rim, { x: r.x + r.w - w, w, h: Math.max(min * 0.3, r.h + dy) });
+  }
+  calib.focus = { x: calib.rim.x + calib.rim.w / 2, y: calib.rim.y + calib.rim.h / 2 };
+};
+overlay.onpointerup = overlay.onpointercancel = () => { if (calib) calib.drag = calib.focus = null; };
+
+// ---------- Drawing over the camera ----------
+function draw() {
+  const { videoWidth: w, videoHeight: h } = video;
+  if (!w) return;
+  if (overlay.width !== w || overlay.height !== h) { overlay.width = w; overlay.height = h; }
+  ctx.clearRect(0, 0, w, h);
+  const unit = Math.max(w, h) / 1280;
+  ctx.lineWidth = 3 * unit;
+  const rimBox = (r) => { ctx.strokeStyle = '#ff8a1f'; ctx.strokeRect(r.x, r.y, r.w, r.h); };
+
+  if (phase === 'calibrate') {
+    rimBox(calib.rim);
+    if (calib.step === 0) {
+      const k = Math.min(overlay.clientWidth / w, overlay.clientHeight / h), { rim } = calib;
+      ctx.fillStyle = '#ff8a1f';
+      for (const [what, x, y] of rimHandles(k)) {
+        ctx.beginPath(); ctx.moveTo(what === 'left' ? rim.x : rim.x + rim.w, rim.y + rim.h); ctx.lineTo(x, y); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 11 / k, 0, 7); ctx.fill();
+      }
+    } else if (calib.step === 1) {
+      ctx.strokeStyle = '#4fd1e0';
+      ctx.fillStyle = 'rgb(79 209 224 / 20%)';
+      ctx.beginPath();
+      calib.court.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x, p.y));
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.font = `bold ${20 * unit}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      calib.court.forEach((p, i) => {
+        ctx.fillStyle = '#4fd1e0'; ctx.beginPath(); ctx.arc(p.x, p.y, 15 * unit, 0, 7); ctx.fill();
+        ctx.fillStyle = '#10222a'; ctx.fillText(i + 1, p.x, p.y);
+      });
+    }
+    if (calib.step === 2) {
+      (calib.boxes ?? []).forEach((b, i) => { ctx.strokeStyle = settings.colours[i]; ctx.lineWidth = 5 * unit; ctx.strokeRect(b.x, b.y, b.w, b.h); });
+    }
+    $('lens').hidden = !calib.focus;
+    if (calib.focus) { // magnifier, because the finger covers the picture
+      const g = $('lens').getContext('2d'), size = Math.max(calib.step === 0 ? calib.rim.w * 1.8 : 0, w * 0.09);
+      for (const src of [video, overlay]) g.drawImage(src, calib.focus.x - size / 2, calib.focus.y - size / 2, size, size, 0, 0, 240, 240);
+    }
+    return;
+  }
+  if (!vision.rim) return;
+  rimBox(vision.rim);
+  const trail = vision.tracker.shot ? vision.tracker.trail.filter((p) => p.t > vision.tracker.shot.start - 400) : [];
+  if (trail.length > 1) {
+    ctx.strokeStyle = '#ff8a1f'; ctx.lineWidth = 5 * unit; ctx.lineJoin = 'round';
+    ctx.beginPath(); trail.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x, p.y)); ctx.stroke();
+  }
+  if (game?.two) {
+    ctx.font = `bold ${22 * unit}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const p of vision.people) {
+      if (!p.team || p.team.unsure) continue;
+      const x = p.x + p.w / 2, y = Math.max(p.y - 20 * unit, 20 * unit), tw = ctx.measureText(nameOf(p.team.id)).width + 20 * unit;
+      ctx.fillStyle = settings.colours[p.team.id]; ctx.fillRect(x - tw / 2, y - 16 * unit, tw, 32 * unit);
+      ctx.fillStyle = '#111'; ctx.fillText(nameOf(p.team.id), x, y);
+    }
+  }
+  if (settings.debug) {
+    ctx.lineWidth = 2 * unit;
+    for (const d of [...vision.people, vision.ball].filter(Boolean)) {
+      ctx.strokeStyle = d.type === 'ball' ? '#ff8a1f' : '#4fd1e0';
+      ctx.strokeRect(d.x, d.y, d.w, d.h);
+    }
+    const a = vision.zoomArea();
+    ctx.strokeStyle = '#fff'; ctx.setLineDash([10, 8]); ctx.strokeRect(a.x, a.y, a.size, a.size); ctx.setLineDash([]);
+  }
+}
+
+// ---------- The game ----------
+function startGame() {
+  const s = settings;
+  game = new Game({ mode: s.mode, names: [...s.names], colours: [...s.colours], scoring: s.mode === 'duel' ? s.scoring : 'normal', target: s.target, winBy2: s.winBy2, seconds: s.seconds, clock: s.clock });
+  clock = { left: s.mode === 'countdown' ? s.seconds : s.clock, last: 0, shown: null };
+  $('hud').hidden = false;
+  $('clock').hidden = !['countdown', 'pressure'].includes(s.mode);
+  drawFix();
+  drawBoard();
+  if (s.clips) {
+    try { recorder = new ClipRecorder(stream ?? video.captureStream()); } catch (err) { console.warn('No clips', err); recorder = null; }
+  }
+  if (s.voice) voice.start();
+  if ($('clock').hidden) begin(); else countIn(5);
+}
+
+function countIn(n) {
+  phase = 'count';
+  const mine = session;
+  const box = $('count');
+  box.hidden = false;
+  const step = () => {
+    if (mine !== session) return;
+    if (n === 0) { box.hidden = true; coach.sound('buzzer'); begin(); return; }
+    box.textContent = n--;
+    coach.sound('tick');
+    setTimeout(step, 1000);
+  };
+  step();
+}
+
+function begin() {
+  phase = 'play';
+  vision.paused = false;
+  clock.last = performance.now();
+  if (fileUrl) video.play().catch(() => {});
+  if (settings.level !== 'quiet' && !game.events.length) coach.say(coach.line('start'), { english: "Let's go" });
+}
+
+function pause(on = phase === 'play') {
+  if (phase !== 'play' && phase !== 'paused') return;
+  phase = on ? 'paused' : 'play';
+  vision.reset();
+  vision.paused = on;
+  if (vision.rim) vision.configure(vision);
+  vision.paused = on;
+  clock.last = performance.now();
+  $('t-pause').textContent = on ? 'كمّل' : 'وقفة';
+  if (fileUrl) { if (on) video.pause(); else video.play(); }
+}
+
+function runClock(t) {
+  if (phase !== 'play' || !game) return;
+  const dt = Math.min(t - clock.last, 2000);
+  clock.last = t;
+  game.length += dt;
+  if ($('clock').hidden) return;
+  clock.left -= dt / 1000;
+  const shown = Math.max(0, Math.ceil(clock.left));
+  if (shown !== clock.shown) {
+    clock.shown = shown;
+    $('clock').textContent = shown >= 60 ? minutes(shown * 1000) : shown;
+    $('clock').classList.toggle('low', shown <= 5);
+    if (shown <= 5 && shown > 0) coach.sound('beat');
+    if (shown === 3 && settings.mode === 'pressure' && settings.level !== 'quiet') coach.say(coach.line('hurry'), { english: 'Hurry!' });
+  }
+  if (clock.left > 0) return;
+  if (vision.tracker?.shot && clock.left > -2.5) return; // the ball left the hand in time
+  coach.sound('buzzer');
+  if (game.opts.mode === 'countdown') { finish(); return; }
+  game.addShot({ made: false, late: true, manual: true });
+  clock.left = game.opts.clock;
+  drawBoard();
+}
+
+function onShot(r) {
+  if (phase !== 'play') return;
+  const guess = game.events.findLast?.((e) => e.type === 'shot')?.player ?? 0;
+  const event = game.addShot({
+    player: r.team ?? guess, made: r.made, spot: r.spot, trail: r.trail, t: r.t,
+    unsure: r.unsure || (game.two && r.team === null),
+  });
+  attachClip(event);
+  afterEvent(event);
+}
+
+async function attachClip(event) {
+  const clip = await recorder?.grab();
+  if (!clip) return;
+  event.clip = clip;
+  const full = game?.events.filter((e) => e.clip) ?? [];
+  if (full.length > MAX_CLIPS) (full.find((e) => !e.made) ?? full[0]).clip = null;
+}
+
+function manual(player, made, pts) {
+  if (phase === 'count') return;
+  afterEvent(game.addShot({ player, made, pts, manual: true }));
+}
+
+function afterEvent(e) {
+  if (game.opts.mode === 'pressure') clock.left = game.opts.clock;
+  drawBoard();
+  $('flash').className = '';
+  void $('flash').offsetWidth; // restarts the animation
+  $('flash').className = e.made ? 'made' : 'missed';
+  coach.sound(e.unsure ? 'unsure' : e.made ? 'make' : 'miss');
+  ask(e);
+  const winner = game.winner();
+  if (winner !== null) {
+    coach.say(`خلصت! ${nameOf(winner)} ربح. ${game.score(0)}، ${game.score(1)}.`, { urgent: true, english: `Game over. ${nameOf(winner)} wins. ${game.score(0)}, ${game.score(1)}` });
+    finish(winner);
+    return;
+  }
+  talk(e);
+}
+
+function talk(e) {
+  const level = settings.level;
+  if (game.two) {
+    if (!e.made) { if (level === 'hype') coach.say(coach.line('miss'), { english: 'Miss' }); return; }
+    const a = game.score(0), b = game.score(1), name = nameOf(e.player);
+    let extra = '';
+    if (level !== 'quiet') {
+      const mine = game.score(e.player), other = game.score(1 - e.player);
+      if (a === b) extra = coach.line('tie');
+      else if (game.opts.target && mine > other && mine >= game.opts.target - game.values[0]) extra = coach.line('point', { name });
+      else if (mine > other && mine - e.pts <= other) extra = coach.line('lead', { name });
+    }
+    coach.say(`${name}، ${e.pts}. النتيجة ${a}، ${b}. ${extra}`, { urgent: true, english: `${name}, ${e.pts}. ${a}, ${b}` });
+    return;
+  }
+  const s = game.stats();
+  const shots = game.shots();
+  let cold = 0;
+  for (let i = shots.length - 1; i >= 0 && !shots[i].made; i--) cold++;
+  const count = `${s.made} من ${s.all}`, english = `${s.made} of ${s.all}`;
+  if (level === 'quiet') { if (e.made) coach.say(count, { english }); return; }
+  if (s.streak >= 3 && (level === 'hype' || s.streak % 2)) coach.say(coach.line('streak', { n: s.streak }), { english: `${s.streak} in a row` });
+  else if (cold >= 3 && cold % 3 === 0) coach.say(coach.line('cold', { n: cold }), { english: 'Take a breath' });
+  else if (e.made && e.pts === 3) coach.say(coach.line('three'), { english: 'Three!' });
+  else if (shots.length % 10 === 0) coach.say(`${count}. ${s.pct} بالمية.`, { english });
+  else if (level === 'hype' || e.made) coach.say(coach.line(e.made ? 'make' : 'miss'), { english: e.made ? english : 'Miss' });
+}
+
+// When the camera is not sure, the shot counts, and one tap turns it around.
+function ask(e) {
+  const box = $('ask');
+  clearTimeout(ask.timer);
+  box.hidden = !e.unsure;
+  if (!e.unsure) return;
+  const who = game.two ? `${esc(nameOf(e.player))}: ` : '';
+  box.innerHTML = `<span>${who}${e.made ? 'فاتت' : 'ما فاتت'}؟</span><button data-yes>صح</button><button data-flip>${e.made ? 'ما فاتت' : 'فاتت'}</button>${game.two ? `<button data-who>${esc(nameOf(1 - e.player))}</button>` : ''}`;
+  const close = () => { box.hidden = true; drawBoard(); const w = game?.winner(); if (w !== null && w !== undefined) finish(w); };
+  box.querySelector('[data-yes]').onclick = () => { e.unsure = false; close(); };
+  box.querySelector('[data-flip]').onclick = () => { e.made = !e.made; e.unsure = false; close(); };
+  const who2 = box.querySelector('[data-who]');
+  if (who2) who2.onclick = () => { e.player = 1 - e.player; e.unsure = false; close(); };
+  ask.timer = setTimeout(() => { box.hidden = true; }, 9000);
+}
+
+function drawBoard() {
+  if (!game) return;
+  const line = (i) => {
+    const s = game.stats(game.two ? i : undefined);
+    return game.two
+      ? `<div class="score" style="--c:${game.opts.colours[i]}"><span>${esc(nameOf(i))}</span><b>${s.points}</b><small dir="ltr">${s.made}/${s.all} · ${s.pct}%</small></div>`
+      : `<div class="score" style="--c:#ff8a1f"><b dir="ltr">${s.made}/${s.all}</b><small>${s.pct}% ${s.streak > 1 ? `· ${s.streak} ورا بعض` : ''}</small></div>`;
+  };
+  $('board').innerHTML = `<div class="scores">${line(0)}${game.two ? line(1) : ''}</div>${vision.court ? '<canvas></canvas>' : ''}`;
+  const c = $('board').querySelector('canvas');
+  if (c) courtCanvas(c, { shots: game.shots(), colours: game.two ? game.opts.colours : null });
+}
+
+function drawFix() {
+  const row = (i) => `<div class="fix" style="--c:${game.two ? game.opts.colours[i] : '#ff8a1f'}">
+    ${(game.two ? (game.opts.scoring === 'street' ? [1, 2] : [1, 2, 3]) : [2, 3]).map((p) => `<button data-p="${i}" data-made="${p}">+${p}</button>`).join('')}
+    <button data-p="${i}" data-miss>ضاعت</button>${game.two ? `<button data-p="${i}" data-reb>ريباوند</button>` : ''}</div>`;
+  $('fix').innerHTML = row(0) + (game.two ? row(1) : '');
+  $('fix').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || !game) return;
+    const p = Number(b.dataset.p);
+    if (b.dataset.made) manual(p, true, Number(b.dataset.made));
+    else if (b.dataset.miss !== undefined) manual(p, false);
+    else { game.addRebound(p); drawBoard(); }
+  };
+}
+
+function undo() {
+  if (!game?.undo()) return;
+  $('ask').hidden = true;
+  drawBoard();
+  coach.say('رجّعناها.', { english: 'Undone' });
+}
+
+$('t-stop').onclick = () => finish();
+$('t-pause').onclick = () => pause();
+$('t-undo').onclick = undo;
+$('t-log').onclick = () => log(game, () => drawBoard());
+$('t-more').onclick = () => {
+  openDialog(`<h2>خيارات</h2>${check('muted', 'بلا صوت')}${check('dim', 'عتّم الصورة لتوفير البطارية')}
+    ${check('saver', 'توفير بطارية: تحليل أبطأ')}${check('debug', 'فرجيني شو عم تشوف الكاميرا')}
+    <label>الكوتش<select data-set="level">${options(LEVELS, settings.level)}</select></label>
+    <label>الذكاء الاصطناعي<select data-set="model">${options({ auto: 'التلفون بيختار', yolo26n: 'الأدق', lite0: 'الأسرع' }, settings.model)}</select></label>`);
+  bindSettings(dialog, (key) => { if (key === 'model') { settings.picked = null; settings.delegate = 'GPU'; saveSettings(); loadDetector(); } });
 };
 
-setZoom(settings.zoom);
-$('opt-model').value = settings.model;
-$('opt-delegate').value = settings.delegate;
-$('opt-ball').value = settings.ball;
-$('out-ball').textContent = `${settings.ball}%`;
+function onVoice(command) {
+  if (!game) return;
+  if (command === 'undo') undo();
+  if (command === 'stop') finish();
+  if (command === 'pause') pause(true);
+  if (command === 'resume' && phase === 'paused') pause(false);
+  if (command === 'score') {
+    const s = game.stats();
+    coach.say(game.two ? `${nameOf(0)} ${game.score(0)}، ${nameOf(1)} ${game.score(1)}` : `${s.made} من ${s.all}`, { urgent: true });
+  }
+}
 
-$('opt-model').onchange = (e) => { settings.model = e.target.value; saveSettings(); loadDetector(); };
-$('opt-delegate').onchange = (e) => { settings.delegate = e.target.value; saveSettings(); loadDetector(); };
-$('opt-ball').oninput = (e) => {
-  settings.ball = Number(e.target.value);
-  $('out-ball').textContent = `${settings.ball}%`;
-  saveSettings();
-};
+// ---------- Event log and corrections ----------
+function eventText(e, g) {
+  const who = g.opts.mode === 'duel' ? `${esc(nameOf(e.player, g))}: ` : '';
+  if (e.type === 'reb') return `${who}ريباوند`;
+  const what = e.late ? 'خلص الوقت' : e.made ? `فاتت +${e.pts}` : 'ما فاتت';
+  return `${who}${what}${e.zone ? ` · ${ZONES[e.zone]}` : ''}`;
+}
+
+function log(g, after) {
+  const list = [...g.events].reverse();
+  openDialog(`<h2>السجل</h2><div class="list">${list.length ? list.map((e) => `<button data-id="${e.id}"><span>${eventText(e, g)}${e.unsure ? ' <mark>؟</mark>' : ''}</span><small dir="ltr">${minutes(e.at)}</small></button>`).join('') : '<p class="muted">بعد ما في شي.</p>'}</div>`);
+  for (const b of dialog.querySelectorAll('[data-id]')) b.onclick = () => edit(g, g.events.find((e) => e.id === Number(b.dataset.id)), after);
+}
+
+function edit(g, e, after) {
+  const shot = e.type === 'shot', duel = g.opts.mode === 'duel';
+  const street = g.opts.scoring === 'street';
+  openDialog(`<h2>صلّح</h2>
+    ${duel ? `<label>مين؟<select id="e-player">${options({ 0: g.opts.names[0], 1: g.opts.names[1] }, e.player)}</select></label>` : ''}
+    ${shot ? `<label>شو صار؟<select id="e-made">${options({ 1: 'فاتت', 0: 'ما فاتت' }, e.made ? 1 : 0)}</select></label>
+      <label>النقاط<select id="e-pts">${options(street ? { 1: '1', 2: '2' } : { 1: '1', 2: '2', 3: '3' }, e.pts)}</select></label>
+      <p>من وين؟ كبّس عالملعب.</p><canvas id="e-court"></canvas>` : ''}
+    <button class="wide danger" id="e-delete">امحي</button>`);
+  const done = () => { e.unsure = false; after(); };
+  const redraw = () => { if (shot) courtCanvas($('e-court'), { shots: [e], active: e.id }); };
+  redraw();
+  if (duel) $('e-player').onchange = (x) => { e.player = Number(x.target.value); done(); };
+  if (shot) {
+    $('e-made').onchange = (x) => { e.made = x.target.value === '1'; done(); redraw(); };
+    $('e-pts').onchange = (x) => { e.pts = Number(x.target.value); done(); };
+    $('e-court').onclick = (x) => {
+      const box = x.target.getBoundingClientRect();
+      e.spot = spotAt((x.clientX - box.left) / box.width, (x.clientY - box.top) / box.height);
+      e.zone = zoneOf(e.spot);
+      e.pts = Game.prototype.pointsFor.call({ values: street ? [1, 2] : [2, 3] }, e.spot);
+      $('e-pts').value = e.pts;
+      done(); redraw();
+    };
+  }
+  $('e-delete').onclick = () => { g.events = g.events.filter((x) => x !== e); after(); dialog.close(); };
+}
+
+// ---------- After the game ----------
+function finish(winner = null) {
+  if (!game) return;
+  const g = game;
+  game = null;
+  if (g.events.length) saveSession(g.save());
+  closeCamera();
+  if (!g.events.length) { home(); return; }
+  summary(g, winner ?? g.winner());
+  if (winner === null && g.opts.mode !== 'duel') {
+    const s = g.stats();
+    coach.say(`خلصنا. ${s.made} من ${s.all}. ${debrief(g.events).focus ?? ''}`, { urgent: true, english: `Done. ${s.made} of ${s.all}` });
+  }
+}
+
+function summary(g, winner = null, player = 0) {
+  const duel = g.opts.mode === 'duel';
+  const who = duel ? player : undefined;
+  const s = statsOf(g.events, who);
+  const shots = g.events.filter((e) => e.type === 'shot' && (who === undefined || e.player === who));
+  const report = debrief(g.events, who);
+  const clips = g.events.filter((e) => e.clip);
+  const live = g instanceof Game;
+  const spots = shots.filter((e) => e.spot);
+  const title = duel ? `${statsOf(g.events, 0).points} - ${statsOf(g.events, 1).points}` : `${s.made}/${s.all}`;
+  show(`<header class="top"><h1><bdi dir="ltr">${title}</bdi></h1><button id="home">الرئيسية</button></header>
+    ${duel ? `<p class="lead">${winner !== null ? `ربح ${esc(g.opts.names[winner])}!` : esc(`${g.opts.names[0]} ضد ${g.opts.names[1]}`)}</p>
+      <div class="tabs">${[0, 1].map((i) => `<button data-player="${i}" aria-pressed="${i === player}" style="--c:${g.opts.colours[i]}">${esc(g.opts.names[i])}</button>`).join('')}</div>` : ''}
+    <div class="numbers"><div><b>${s.pct}%</b><span>نسبة</span></div><div><b dir="ltr">${s.made}/${s.all}</b><span>شوتات</span></div>
+      <div><b>${s.best}</b><span>أحسن سلسلة</span></div>${s.threeAll ? `<div><b dir="ltr">${s.threeMade}/${s.threeAll}</b><span>تلاتات</span></div>` : ''}
+      ${duel ? `<div><b>${s.reb}</b><span>ريباوند</span></div>` : ''}<div><b dir="ltr">${minutes(g.length)}</b><span>الوقت</span></div></div>
+    <h2>خريطة الشوتات</h2>
+    ${spots.length ? '<canvas id="map"></canvas>' : '<p class="muted">ما في مطارح مسجّلة. حدّد المنطقة المدهونة بالبداية لتطلع الخريطة.</p>'}
+    ${Object.keys(s.zones).length ? `<div class="zones">${Object.entries(s.zones).sort((a, b) => b[1].all - a[1].all).map(([k, z]) => `<div><span>${ZONES[k]}</span><i style="--p:${percent(z.made, z.all)}%"></i><b dir="ltr">${z.made}/${z.all}</b></div>`).join('')}</div>` : ''}
+    ${clips.length ? `<h2>الكليبات</h2><video id="player" playsinline controls></video><div class="strip">${clips.map((e) => `<button data-clip="${e.id}" class="${e.made ? 'made' : 'missed'}">${shots.indexOf(e) + 1 || '·'}</button>`).join('')}</div>
+      <p class="muted">الكليبات بتروح لمّا تسكّر الصفحة. نزّل يلي بدك ياه.</p>
+      <div class="row"><button id="studio" class="primary">اعمل هايلايت</button><button id="save-clip">نزّل الكليب</button></div>` : ''}
+    <h2>رأي الكوتش</h2><ul>${report.notes.map((n) => `<li>${n}</li>`).join('')}</ul>${report.focus ? `<p class="focus"><b>ركّز على:</b> ${report.focus}</p>` : ''}
+    <div class="row"><button id="share" class="primary">شارك النتيجة</button><button id="fix-log">صلّح السجل</button>
+      ${live ? '<button id="again">كمان مرة</button>' : '<button id="delete" class="danger">امحي الحصة</button>'}</div>`);
+  const again = () => summary(g, live ? g.winner() : winner, player);
+  $('home').onclick = () => home();
+  for (const b of page.querySelectorAll('[data-player]')) b.onclick = () => summary(g, winner, Number(b.dataset.player));
+  const map = $('map');
+  const paint = (active = null) => { if (map) courtCanvas(map, { shots: spots, active }); };
+  paint();
+  let chosen = null;
+  const play = (e) => {
+    chosen = e;
+    paint(e.id);
+    for (const b of page.querySelectorAll('[data-clip]')) b.setAttribute('aria-pressed', Number(b.dataset.clip) === e.id);
+    const v = $('player');
+    if (v.src) URL.revokeObjectURL(v.src);
+    v.src = URL.createObjectURL(e.clip.blob);
+    v.play().catch(() => {});
+  };
+  for (const b of page.querySelectorAll('[data-clip]')) b.onclick = () => play(clips.find((e) => e.id === Number(b.dataset.clip)));
+  if (map) map.onclick = (x) => { // tap a dot to watch that shot
+    const box = map.getBoundingClientRect();
+    const p = spotAt((x.clientX - box.left) / box.width, (x.clientY - box.top) / box.height);
+    const near = spots.filter((e) => e.clip).map((e) => ({ e, d: Math.hypot(e.spot.x - p.x, e.spot.y - p.y) })).sort((a, b) => a.d - b.d)[0];
+    if (near?.d < 1.2) play(near.e);
+  };
+  if (clips.length) {
+    $('save-clip').onclick = () => { const e = chosen ?? clips[0]; shareFile(e.clip.blob, `hoopcam-${e.id}.${extension(e.clip.blob.type)}`); };
+    $('studio').onclick = () => studio(g, clips);
+  }
+  $('fix-log').onclick = () => log(g, () => { saveSession(live ? g.save() : g); dialog.addEventListener('close', again, { once: true }); });
+  $('share').onclick = () => share(g, s, spots, title, duel, player);
+  if (live) $('again').onclick = () => { settings.mode = g.opts.mode; setup(); };
+  else $('delete').onclick = () => {
+    openDialog('<h2>تمحي هالحصة؟</h2><p>ما فيك ترجّعها.</p><button class="wide danger" id="yes">إيه، امحيها</button>');
+    $('yes').onclick = () => { deleteSession(g.id); dialog.close(); home(); };
+  };
+}
+
+function share(g, s, shots, title, duel, player) {
+  openDialog('<h2>شارك النتيجة</h2><canvas id="card"></canvas><div class="row"><button id="add-photo">حط صورة</button><button id="send" class="primary">شارك</button></div>');
+  const lines = [[`${s.pct}%`, 'نسبة'], [`${s.made}/${s.all}`, 'شوتات'], [minutes(g.length), 'الوقت'], [String(s.best), 'أحسن سلسلة'], ...(s.threeAll ? [[`${s.threeMade}/${s.threeAll}`, 'تلاتات']] : []), ...(duel ? [[String(s.reb), 'ريباوند']] : [])];
+  const name = duel ? `${g.opts.names[player]} | ${title}` : MODES[g.opts.mode];
+  const render = (photo = null) => drawShareCard($('card'), { title: name, lines, shots, colours: null, photo });
+  render();
+  $('add-photo').onclick = () => $('photo').click();
+  $('photo').onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    try { await img.decode(); render(img); } catch { /* not a picture */ }
+  };
+  $('send').onclick = () => $('card').toBlob((b) => shareFile(b, 'hoopcam.png'), 'image/png');
+}
+
+function studio(g, clips) {
+  const o = { arc: 'fire', look: 'none', shape: 'tall', tag: '', which: 'made' };
+  let stop = new AbortController();
+  openDialog(`<h2>هايلايت</h2><canvas id="reel"></canvas><video id="reel-video" playsinline muted hidden></video>
+    <div class="grid"><label>القوس<select data-o="arc">${options(ARCS, o.arc)}</select></label>
+    <label>الألوان<select data-o="look">${options(LOOKS, o.look)}</select></label>
+    <label>الشكل<select data-o="shape">${options(SHAPES, o.shape)}</select></label>
+    <label>الشوتات<select data-o="which">${options({ made: 'يلي فاتوا', all: 'كلّن' }, o.which)}</select></label></div>
+    <label>كتابة<input data-o="tag" maxlength="24" placeholder="اسمك أو تاغ"></label>
+    <p id="reel-text" class="muted" role="status"></p>
+    <div class="row"><button id="preview">معاينة</button><button id="export" class="primary">اعمل الفيديو</button></div>`);
+  const canvas = $('reel'), v = $('reel-video'), text = $('reel-text');
+  const list = () => { const made = clips.filter((e) => e.made); return o.which === 'made' && made.length ? made : clips; };
+  const size = () => { [canvas.width, canvas.height] = sizeOf(o.shape); };
+  size();
+  const restart = () => { stop.abort(); stop = new AbortController(); return stop.signal; };
+  for (const el of dialog.querySelectorAll('[data-o]')) el.oninput = () => { o[el.dataset.o] = el.value; restart(); size(); };
+  dialog.addEventListener('close', () => stop.abort(), { once: true });
+  $('preview').onclick = () => { const signal = restart(); size(); playClip(canvas, v, list()[0], o, signal); };
+  $('export').onclick = async () => {
+    const signal = restart();
+    $('export').disabled = $('preview').disabled = true;
+    try {
+      const blob = await exportReel(canvas, v, list(), { ...o }, (i, n) => { text.textContent = `عم نعمل الفيديو: ${i} من ${n}. خلّي الصفحة مفتوحة.`; }, signal);
+      if (!blob) { text.textContent = 'وقف.'; return; }
+      text.textContent = 'جاهز.';
+      const save = document.createElement('button'); // sharing needs a fresh tap
+      save.className = 'primary wide';
+      save.textContent = 'نزّل أو شارك الفيديو';
+      save.onclick = () => shareFile(blob, `hoopcam-highlight.${extension(blob.type)}`);
+      text.after(save);
+    } catch (err) {
+      console.error(err);
+      text.textContent = 'ما زبط الفيديو عهالتلفون.';
+    } finally { $('export').disabled = $('preview').disabled = false; }
+  };
+}
+
+globalThis.hoopcam = { vision }; // for looking inside from the browser console
+applySettings();
+home();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((err) => console.warn(err));

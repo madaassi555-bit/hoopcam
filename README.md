@@ -1,36 +1,30 @@
 <div dir="rtl">
 
-# HoopCam 1v1 – المرحلة 1: تجربة الكاميرا
+# HoopCam 1v1
 
-## جرّب عالكمبيوتر
+التلفون بيعدّ شوتات الباسكت وبيحسب نتيجة 1 ضد 1. ببلاش، وكله بيشتغل جوّا التلفون.
 
-افتح PowerShell جوّا مجلد المشروع واكتب:
+**الموقع:** https://hoopcam.vercel.app
 
-```powershell
-python -m http.server 8000
-```
+## كيف تستعمله
 
-بعدين افتح `http://localhost:8000` بالمتصفح. لتوقّفه كبّس `Ctrl+C`.
+1. افتح الموقع بـ Chrome (أندرويد) أو Safari (آيفون).
+2. اختار: تمرين حر، 1 ضد 1، عدّ تنازلي، أو تحت الضغط.
+3. سند التلفون بالعرض، وحط المربع عالطارة.
+4. حط 4 نقط على زوايا المنطقة المدهونة، ليعرف من وين شتت.
+5. بـ 1 ضد 1: كبّس على كل لاعب، ليحفظ لون بلوزته.
+6. العب. إذا غلط، صلّحها من الأزرار أو السجل.
 
-## كيف بيتحدّث الموقع
+## كيف بيتحدّث
 
-الكود على GitHub، وVercel مربوط عليه. كل تعديل بينرفع على GitHub بيوصل عالموقع لحاله بعد شوي.
-
-الكود مبين لكل الناس، بس فيديو الكاميرا بيضل على تلفونك.
-
-## عالتلفون
-
-1. افتح الرابط بـ Chrome (أندرويد) أو Safari (آيفون).
-2. افتحه أول مرة بالبيت على Wi-Fi ليتحمّل الذكاء الاصطناعي.
-3. كبّس **شغّل الكاميرا** واسمح للكاميرا.
-4. لفّ التلفون بالعرض ووجّهه عالسلة.
-
-## شو تجرّب بالملعب
-
-- **صورة بالثانية:** بدنا 10 أو أكتر.
-- **الطابة مبينة:** خلّي الطابة بالصورة وشوف النسبة، والطابة بالإيد، وبالهوا، وحد السلة.
-- كبّس عالسلة عالشاشة ليكبّر عليها. هيك بيلقط الطابة أحسن بكتير.
-- جرّب الموديلين من **إعدادات**: YOLO26n (أدق) وLite0 (أسرع).
-- صوّر فيديو قصير بكاميرا التلفون العادية من نفس المطرح. فيك تجربه بزر **جرّب على فيديو من التلفون**، وحط نسخة بمجلد المشروع لنحسّن عليه.
+الكود على GitHub، وVercel مربوط عليه. كل تعديل بينرفع بيوصل عالموقع لحاله بعد شوي.
 
 </div>
+
+## For developers
+
+Plain HTML/CSS/JS, no build step. Start with `python -m http.server 8000`.
+
+- `js/vision.js` turns frames into shots; `js/shots.js` decides make or miss; `js/fastball.js` tracks the ball between AI looks; `js/game.js` keeps the score.
+- The AI runs in `js/worker.js`. Models: YOLO26n (AGPL-3.0) or MediaPipe EfficientDet-Lite0 (Apache-2.0). "auto" picks by speed.
+- Tests, from the browser console on localhost: `tests/tracker.js` (simulated physics), `tests/scene.js` (real AI on a real photo), `tests/live.js` (whole app with a fake camera).
