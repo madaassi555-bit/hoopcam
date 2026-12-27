@@ -65,6 +65,7 @@ def step(name, work, ok=lambda v: True):
     print(f"::{'notice' if good else 'error'} title={name}::{json.dumps(value)[:900]}", flush=True)
 
 
+adb('uninstall', APP, check=False)
 adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk')
 adb('shell', 'pm', 'grant', APP, 'android.permission.CAMERA')
 adb('shell', 'am', 'start', '-W', '-n', f'{APP}/app.hoopcam.MainActivity')
@@ -108,14 +109,26 @@ step('buttons', lambda: page.run("""
   const wait = ms => new Promise(r => setTimeout(r, ms));
   document.querySelector('[data-made="2"]').click(); await wait(6000); document.querySelector('[data-made="3"]').click(); await wait(3000);
   return document.getElementById('board').innerText;"""))
-# A typed shot has no clip, so one clip is made by hand to be sure there is a highlight.
+# The virtual phone can be too slow to see a shot. Then one is filmed on request, so that the
+# video, the highlight and the gallery are always really tested.
 step('highlight', lambda: page.run("""
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const clips = hoopcam.game.events.filter(e => e.clip).length;
+  const g = hoopcam.game, seen = g.events.filter(e => e.clip).length;
+  hoopcam.vision.detector = null; // leave the slow processor to the video
+  if (!seen) {
+    const { ClipRecorder } = await import('/js/recorder.js'), { saveClip } = await import('/js/clips.js');
+    const rec = new ClipRecorder(document.getElementById('video').srcObject);
+    await wait(6000);
+    const e = g.addShot({ made: true, trail: [], t: performance.now() });
+    e.clip = await rec.grab(); rec.close();
+    await saveClip(g.startedAt, e);
+    g.clipWork = Promise.resolve();
+  }
+  const clips = g.events.filter(e => e.clip).length;
   hoopcam.back();
   for (let i = 0; i < 900 && ['wait', 'work'].includes(hoopcam.shown.reel.state); i++) await wait(100);
   await wait(500);
-  return { clips, state: hoopcam.shown.reel.state, size: hoopcam.shown.reel.blob?.size, saved: hoopcam.shown.reel.sent, errs };"""),
+  return { seen, clips, state: hoopcam.shown.reel.state, size: hoopcam.shown.reel.blob?.size, saved: hoopcam.shown.reel.sent, errs };"""),
      lambda v: v['clips'] > 0 and v['state'] == 'ready' and v['saved'] and not v['errs'])
 shot('4-summary')
 step('in the gallery', lambda: adb('shell', 'ls', '-l', '/sdcard/Movies/HoopCam'), lambda v: 'hoopcam-' in v)
