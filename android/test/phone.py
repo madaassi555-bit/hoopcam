@@ -83,17 +83,18 @@ step('phone camera', lambda: page.run("""
   const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
   const v = document.createElement('video'); v.muted = true; v.srcObject = s; await v.play();
   const size = [v.videoWidth, v.videoHeight]; s.getTracks().forEach(t => t.stop()); return size;"""), lambda v: v[0] > 0)
+# On the processor only: the virtual phone's pretend graphics chip crashes the whole emulator.
 for model in ('lite0', 'yolo26n'):
     step(f'AI {model}', lambda: page.run(f"""
       const S = await import('/tests/scene.js'), D = await import('/js/detector.js');
       const sc = await S.scene(); sc.draw({{ x: 822, y: 305 }});
-      const d = await D.createDetector('{model}', 'GPU'); let t = 0, found;
+      const d = await D.createDetector('{model}', 'CPU'); let t = 0, found;
       for (let i = 0; i < 3; i++) {{ t = performance.now(); found = await d.detect(sc.canvas, {{ x: 0, y: -280, size: 1280 }}); t = performance.now() - t; }}
       const r = {{ people: found.filter(f => f.type === 'person' && f.score > 0.3).length, ms: Math.round(t), delegate: d.delegate, background: d.background }};
       d.close(); return r;"""), lambda v: v['people'] >= 3)
 step('game', lambda: page.run("""
   window.errs = []; addEventListener('error', e => errs.push(e.message)); addEventListener('unhandledrejection', e => errs.push(String(e.reason)));
-  const s = (await import('/js/store.js')).settings; s.model = 'lite0'; s.delegate = 'GPU';
+  const s = (await import('/js/store.js')).settings; s.model = 'lite0'; s.delegate = 'CPU';
   const L = await import('/tests/live.js'); window.G = await L.begin({ clips: true });
   const r = await G.throw(['make', 'rimout', 'make']); return { ...r, errs };"""), lambda v: not v['errs'])
 shot('3-game')
@@ -112,7 +113,22 @@ step('highlight', lambda: page.run("""
      lambda v: v['clips'] > 0 and v['state'] == 'ready' and v['saved'] and not v['errs'])
 shot('4-summary')
 step('in the gallery', lambda: adb('shell', 'ls', '-l', '/sdcard/Movies/HoopCam'), lambda v: 'hoopcam-' in v)
+def crash():
+    page.run("localStorage.setItem('hoopcam.gpu', '1')")
+    try:
+        page.ws.settimeout(5)
+        page.ws.send(json.dumps({'id': 9999, 'method': 'Page.navigate', 'params': {'url': 'chrome://crash'}}))
+        time.sleep(6)
+    except Exception:
+        pass
+    globals()['page'] = Page()
+    time.sleep(2)
+    return page.run("return [document.querySelectorAll('[data-mode]').length, (await import('/js/store.js')).settings.delegate]")
+
+
 step('back button', lambda: (adb('shell', 'input', 'keyevent', '4'), time.sleep(2), page.run("return document.querySelectorAll('[data-mode]').length"))[2], lambda v: v == 4)
+
+step('survives a crash', crash, lambda v: v == [4, 'CPU'])
 
 
 def reopen():

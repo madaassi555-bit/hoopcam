@@ -7,7 +7,7 @@ export const EN = {
   'كم وحدة بتفوّت قبل ما يخلص الوقت؟': 'How many can you make before time runs out?', 'كل شوت إله وقت': 'Every shot has a clock',
   'كيف بيشتغل؟': 'How it works', 'أرقامك': 'Your numbers', 'حصص': 'sessions', 'شوتات': 'shots', 'نسبة': 'made', 'الحصص': 'Sessions',
   'بعد أول حصة، بتلاقي هون أرقامك وخريطة شوتاتك.': 'After your first session, your numbers and shot chart show up here.',
-  'نزّل تطبيق الأندرويد': 'Get the Android app', 'شوف إذا في نسخة أجدد': 'Check for a newer version',
+  'شوف إذا في نسخة أجدد': 'Check for a newer version',
   'تمرين حر': 'Free practice', '1 ضد 1': '1 on 1', 'عدّ تنازلي': 'Countdown', 'تحت الضغط': 'Pressure',
   // Help
   'سند التلفون بالعرض على شنطة، قنينة، أو ترايبود. لازم تبيّن السلة والأرض قدّامها.': 'Lean the phone sideways on a bag, a bottle or a tripod. The hoop and the floor in front of it must be in view.',

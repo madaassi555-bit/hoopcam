@@ -54,7 +54,6 @@ function setLang(value) {
   location.reload(); // texts are chosen once, when the page loads
 }
 const LATEST = 'https://github.com/madaassi555-bit/hoopcam/releases/latest';
-const isAndroid = /Android/.test(navigator.userAgent);
 
 function applySettings() {
   coach.id = settings.coach;
@@ -117,7 +116,7 @@ function home(message = '') {
     ${all.length ? `<h2>${t('أرقامك')}</h2><div class="numbers"><div><b>${all.length}</b><span>${t('حصص')}</span></div>
       <div><b>${shots.length}</b><span>${t('شوتات')}</span></div><div><b>${percent(shots.filter((e) => e.made).length, shots.length)}%</b><span>${t('نسبة')}</span></div></div>
       <h2>${t('الحصص')}</h2><div class="list">${all.slice(0, 40).map((s) => `<button data-session="${s.id}"><span>${MODES[s.opts.mode]}<small>${new Date(s.id).toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-LB', { day: 'numeric', month: 'long' })}</small></span><b dir="ltr">${resultText(s)}</b></button>`).join('')}</div>`
-    : `<p class="muted">${t('بعد أول حصة، بتلاقي هون أرقامك وخريطة شوتاتك.')}</p>`}${app || isAndroid ? `<a class="apk" href="${LATEST}">${app ? t('شوف إذا في نسخة أجدد') : t('نزّل تطبيق الأندرويد')}</a>` : ''}`);
+    : `<p class="muted">${t('بعد أول حصة، بتلاقي هون أرقامك وخريطة شوتاتك.')}</p>`}${app ? `<a class="apk" href="${LATEST}">${t('شوف إذا في نسخة أجدد')}</a>` : ''}`);
   $('help').onclick = help;
   $('lang').onclick = () => setLang(lang === 'en' ? 'ar' : 'en');
   for (const b of page.querySelectorAll('[data-mode]')) b.onclick = () => { settings.mode = b.dataset.mode; setup(); };
@@ -284,10 +283,18 @@ function watchFrames(mine) {
 // ---------- AI model ----------
 const wantedModel = () => (settings.model === 'auto' ? settings.picked ?? 'yolo26n' : settings.model);
 
+// If the graphics chip takes the whole page down, the mark below is still there on the next
+// start, and the slower but safe mode is used from then on.
+const markGpu = (on) => { try { if (on) localStorage.setItem('hoopcam.gpu', '1'); else localStorage.removeItem('hoopcam.gpu'); } catch { /* private mode */ } };
+if (localStorage.getItem('hoopcam.gpu')) { settings.delegate = 'CPU'; markGpu(false); }
+addEventListener('pagehide', () => markGpu(false));
+document.addEventListener('visibilitychange', () => { if (document.hidden) markGpu(false); });
+
 async function loadDetector(quiet = false) {
   const id = ++loadId;
   const text = (t) => { if (id === loadId && !quiet) $('status').textContent = t; };
   text(t('عم نحمّل الذكاء الاصطناعي...'));
+  if (settings.delegate === 'GPU') markGpu(true);
   try {
     const next = await createDetector(wantedModel(), settings.delegate, (part) => text(t('عم نحمّل الذكاء الاصطناعي: {n}٪', { n: Math.round(part * 100) })));
     if (id !== loadId) { next.close(); return; }
@@ -298,12 +305,14 @@ async function loadDetector(quiet = false) {
     $('status').textContent = '';
   } catch (err) {
     console.error(err);
+    markGpu(false);
     text(t('ما تحمّل الذكاء الاصطناعي. تأكد من الإنترنت. فيك تكمّل وتعدّ بالأزرار.'));
     if (!quiet && id === loadId) setTimeout(() => { if (id === loadId) $('status').textContent = ''; }, 6000);
   }
 }
 
 function onPerf(times) {
+  if (times.length === 5) markGpu(false); // it works
   if (settings.debug) {
     const mid = [...times].sort((a, b) => a - b)[times.length >> 1];
     $('debug').textContent = `${wantedModel()} ${vision.detector?.delegate} | ${Math.round(mid)} ms | ${(1000 / mid).toFixed(1)} fps | ${video.videoWidth}x${video.videoHeight}`;
