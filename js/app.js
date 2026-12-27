@@ -396,11 +396,16 @@ overlay.onpointerdown = (e) => {
 };
 async function pickShirt(p) {
   const mine = calib;
-  if (mine.busy) return;
+  if (mine.busy) { mine.nextTap = p; return; } // tapped the second player already: do it right after
+  if (mine.shirts.length > 1) return;
   mine.busy = true;
+  $('c-text').textContent = 'لحظة، عم شوف اللاعب...';
   const people = await vision.players().catch((err) => { console.error(err); return []; });
   mine.busy = false;
+  const next = mine.nextTap;
+  mine.nextTap = null;
   if (mine !== calib || phase !== 'calibrate' || calib.step !== 2) return;
+  if (next) setTimeout(() => { if (mine === calib && phase === 'calibrate' && calib.step === 2) pickShirt(next); });
   const size = (q) => q.w * q.h;
   const hit = people.filter((q) => p.x > q.x && p.x < q.x + q.w && p.y > q.y && p.y < q.y + q.h).sort((a, b) => size(a) - size(b))[0];
   if (!hit) {
