@@ -54,6 +54,7 @@ function setLang(value) {
   location.reload(); // texts are chosen once, when the page loads
 }
 const LATEST = 'https://github.com/madaassi555-bit/hoopcam/releases/latest';
+const isAndroid = /Android/.test(navigator.userAgent);
 
 function applySettings() {
   coach.id = settings.coach;
@@ -116,7 +117,7 @@ function home(message = '') {
     ${all.length ? `<h2>${t('أرقامك')}</h2><div class="numbers"><div><b>${all.length}</b><span>${t('حصص')}</span></div>
       <div><b>${shots.length}</b><span>${t('شوتات')}</span></div><div><b>${percent(shots.filter((e) => e.made).length, shots.length)}%</b><span>${t('نسبة')}</span></div></div>
       <h2>${t('الحصص')}</h2><div class="list">${all.slice(0, 40).map((s) => `<button data-session="${s.id}"><span>${MODES[s.opts.mode]}<small>${new Date(s.id).toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-LB', { day: 'numeric', month: 'long' })}</small></span><b dir="ltr">${resultText(s)}</b></button>`).join('')}</div>`
-    : `<p class="muted">${t('بعد أول حصة، بتلاقي هون أرقامك وخريطة شوتاتك.')}</p>`}${app ? `<a class="apk" href="${LATEST}">${t('شوف إذا في نسخة أجدد')}</a>` : ''}`);
+    : `<p class="muted">${t('بعد أول حصة، بتلاقي هون أرقامك وخريطة شوتاتك.')}</p>`}${app ? `<a class="apk" href="${LATEST}">${t('شوف إذا في نسخة أجدد')}</a>` : isAndroid ? `<a class="apk" href="${LATEST}/download/HoopCam.apk">${t('نزّل تطبيق الأندرويد')}</a>` : ''}`);
   $('help').onclick = help;
   $('lang').onclick = () => setLang(lang === 'en' ? 'ar' : 'en');
   for (const b of page.querySelectorAll('[data-mode]')) b.onclick = () => { settings.mode = b.dataset.mode; setup(); };
