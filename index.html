@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14171c">
+  <title>HoopCam 1v1</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Start screen -->
+  <main id="start">
+    <h1><bdi dir="ltr">HoopCam 1v1</bdi></h1>
+    <p class="lead">تجربة الكاميرا: منشوف إذا التلفون قادر يلقط الطابة واللاعبين.</p>
+    <button id="btn-camera" class="primary">شغّل الكاميرا</button>
+    <button id="btn-video" class="secondary">جرّب على فيديو من التلفون</button>
+    <input id="file" type="file" accept="video/*" hidden>
+    <p id="error" role="alert" hidden></p>
+    <ul>
+      <li>حط التلفون بالعرض، على جنب الملعب، وعالي شوي.</li>
+      <li>خلّي السلة ونص الملعب مبينين.</li>
+      <li>ما توجّه الكاميرا عالشمس.</li>
+      <li>أول مرة بدها إنترنت لتحميل الذكاء الاصطناعي (حوالي 20 ميغا).</li>
+      <li>الصورة ما بتطلع من تلفونك.</li>
+    </ul>
+  </main>
+
+  <!-- Live test screen -->
+  <section id="live" hidden>
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+
+    <div id="stats">
+      <div><b id="s-fps" dir="ltr">–</b><span>صورة/ثانية</span></div>
+      <div><b id="s-ms" dir="ltr">–</b><span>ملّي ثانية</span></div>
+      <div id="ball-stat"><b id="s-ball" dir="ltr">–</b><span>الطابة مبينة</span></div>
+      <div><b id="s-people" dir="ltr">–</b><span>أشخاص</span></div>
+    </div>
+
+    <p id="status" role="status"></p>
+    <p id="rotate">لفّ التلفون بالعرض</p>
+
+    <p id="zoom-hint">كبّس عالسلة لتكبّر عليها</p>
+
+    <div id="bar">
+      <button id="btn-stop">إيقاف</button>
+      <button id="btn-settings" aria-expanded="false" aria-controls="settings">إعدادات</button>
+      <button id="btn-unzoom" hidden>شيل التكبير</button>
+    </div>
+
+    <div id="settings" hidden>
+      <label>الموديل
+        <select id="opt-model">
+          <option value="yolo26n">أدق (YOLO26n)</option>
+          <option value="lite0">أسرع (MediaPipe Lite0)</option>
+        </select>
+      </label>
+      <label>التشغيل على
+        <select id="opt-delegate">
+          <option value="GPU">GPU (أسرع عادةً)</option>
+          <option value="CPU">CPU</option>
+        </select>
+      </label>
+      <label><span>أقل ثقة للطابة: <output id="out-ball" dir="ltr"></output></span>
+        <input id="opt-ball" type="range" min="5" max="80" step="5">
+      </label>
+      <p class="hint">إذا ما عم يلقط الطابة، نزّل الثقة. إذا عم يغلط بإشيا تانية، علّيها.</p>
+      <p id="info" dir="ltr"></p>
+    </div>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
