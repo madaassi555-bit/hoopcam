@@ -1,12 +1,36 @@
 // The coach: chooses a line for the situation, says it out loud, and plays the sounds.
 // Everything is built into the browser, nothing is downloaded.
-export const COACHES = {
-  rami: { name: 'كوتش رامي', pitch: 0.85, rate: 1.05 },
-  lina: { name: 'كوتش لينا', pitch: 1.2, rate: 1 },
-};
-export const LEVELS = { quiet: 'النتيجة بس', balanced: 'عادي', hype: 'حماس' };
+import { lang, t } from './lang.js';
+import { app } from './native.js';
 
-const LINES = {
+export const COACHES = {
+  rami: { name: t('كوتش رامي'), pitch: 0.85, rate: 1.05 },
+  lina: { name: t('كوتش لينا'), pitch: 1.2, rate: 1 },
+};
+export const LEVELS = { quiet: t('النتيجة بس'), balanced: t('عادي'), hype: t('حماس') };
+
+const LINES = lang === 'en' ? {
+  rami: {
+    start: ["Let's go, show me what you got.", 'Focus. The first shot sets the tone.'],
+    make: ['Good.', "That's how I want it.", 'Do that again.', 'Clean.', "That's work."],
+    miss: ['Miss. Next one.', 'Set your feet.', 'Finish the follow-through.', 'No problem, go again.', 'A bit more arc.'],
+    streak: ["{n} in a row! Don't stop.", '{n} in a row. Hot hand.'],
+    cold: ['{n} misses. One step closer.', 'Stop. Breathe. Go again.'],
+    three: ['Three!', 'From deep!'],
+    hurry: ['Time!', 'Shoot now!'],
+    lead: ['{name} takes the lead.'], tie: ['Tie game! Now it starts.'], point: ['Game point, {name}.'],
+  },
+  lina: {
+    start: ["Let's start. Take your time.", "Ready? Let's have fun."],
+    make: ['Nice one!', 'Beautiful!', 'Excellent!', "It's in, great.", 'What a shot!'],
+    miss: ['So close! Try again.', 'No worries.', 'The next one is yours.', 'Nice form, keep going.', 'Eyes on the rim and relax.'],
+    streak: ['{n} in a row! Amazing!', 'Wow, {n} in a row!'],
+    cold: ['It happens. Move closer and get your rhythm back.', 'Take a deep breath and go again.'],
+    three: ['Three! Wonderful!', 'From behind the arc!'],
+    hurry: ['Quick, quick!', 'Time is running out!'],
+    lead: ['{name} is in front now.'], tie: ['Tie game! So exciting.'], point: ['{name} is one shot from winning!'],
+  },
+} : {
   rami: {
     start: ['يلا، فرجينا شو عندك.', 'ركّز. أول شوت بيحدّد الجو.'],
     make: ['فاتت.', 'هيك بدي ياها.', 'كمّل متلها.', 'نضيفة.', 'هيدا شغل.'],
@@ -39,8 +63,9 @@ export class Coach {
 
   pickVoice() {
     const voices = globalThis.speechSynthesis?.getVoices() ?? [];
-    this.voice = voices.find((v) => /^ar/i.test(v.lang) && v.localService) ?? voices.find((v) => /^ar/i.test(v.lang)) ?? null;
-    this.english = !this.voice && voices.length > 0;
+    const mine = voices.filter((v) => v.lang.toLowerCase().startsWith(lang));
+    this.voice = mine.find((v) => v.localService) ?? mine[0] ?? null;
+    this.english = lang === 'ar' && !this.voice && voices.length > 0;
   }
 
   // Phones only allow sound after a tap: call this from a button.
@@ -62,12 +87,18 @@ export class Coach {
   say(text, { urgent = false, english = '' } = {}) {
     if (!text) return;
     this.onLine?.(text);
+    if (app) {
+      if (this.muted || (app.speaking() && !urgent)) return;
+      const other = lang === 'ar' && english && !app.hasVoice('ar');
+      app.speak(other ? english : text, other ? 'en' : lang, COACHES[this.id].pitch, COACHES[this.id].rate);
+      return;
+    }
     const synth = globalThis.speechSynthesis;
     if (this.muted || !synth) return;
     if (synth.speaking && !urgent) return; // never build a queue of old news
     synth.cancel();
     const u = new SpeechSynthesisUtterance(this.english && english ? english : text);
-    u.lang = this.english && english ? 'en-US' : this.voice?.lang ?? 'ar';
+    u.lang = this.english && english ? 'en-US' : this.voice?.lang ?? lang;
     if (this.voice) u.voice = this.voice;
     u.pitch = COACHES[this.id].pitch;
     u.rate = COACHES[this.id].rate;

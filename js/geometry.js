@@ -1,5 +1,7 @@
 // Court geometry. Court units are metres: x is left/right from the middle of the hoop,
 // y is the distance from the baseline. The picture is mapped with 4 taps on the paint.
+import { t } from './lang.js';
+
 export const HOOP = { x: 0, y: 1.575 };
 export const PAINT = [{ x: -2.45, y: 0 }, { x: 2.45, y: 0 }, { x: 2.45, y: 5.8 }, { x: -2.45, y: 5.8 }];
 export const THREE = { radius: 6.75, side: 6.6 };
@@ -38,9 +40,9 @@ export function isThree(spot) {
 }
 
 export const ZONES = {
-  rim: 'تحت السلة', paint: 'جوّا المنطقة', midL: 'ميد رينج شمال', midC: 'ميد رينج نص',
-  midR: 'ميد رينج يمين', cornerL: 'كورنر شمال', cornerR: 'كورنر يمين',
-  threeL: 'تلاتة شمال', threeC: 'تلاتة نص', threeR: 'تلاتة يمين',
+  rim: t('تحت السلة'), paint: t('جوّا المنطقة'), midL: t('ميد رينج شمال'), midC: t('ميد رينج نص'),
+  midR: t('ميد رينج يمين'), cornerL: t('كورنر شمال'), cornerR: t('كورنر يمين'),
+  threeL: t('تلاتة شمال'), threeC: t('تلاتة نص'), threeR: t('تلاتة يمين'),
 };
 
 export function zoneOf(spot) {

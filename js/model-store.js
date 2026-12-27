@@ -1,6 +1,8 @@
+import { packed } from './sources.js';
+
 // Download the model once and keep it on the phone. Reports progress from 0 to 1.
 export async function loadModel(url, onProgress = () => {}) {
-  const cache = await globalThis.caches?.open('hoopcam-models').catch(() => null);
+  const cache = packed ? null : await globalThis.caches?.open('hoopcam-models').catch(() => null);
   const saved = await cache?.match(url);
   if (saved) return new Uint8Array(await saved.arrayBuffer());
 

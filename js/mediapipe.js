@@ -1,9 +1,6 @@
 // MediaPipe EfficientDet-Lite0: faster than YOLO, but sees the ball and players less reliably.
+import { MEDIAPIPE as LIB, LITE0 as MODEL } from './sources.js';
 import { loadModel } from './model-store.js';
-
-// Pinned on purpose: versions 1.0+ send usage metrics to Google, this one does not.
-const LIB = 'https://unpkg.com/@mediapipe/tasks-vision@0.10.35';
-const MODEL = 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite';
 
 let library; // loaded once, shared by every detector
 function loadLibrary() {

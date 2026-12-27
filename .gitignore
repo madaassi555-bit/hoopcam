@@ -2,3 +2,12 @@
 *.mp4
 *.mov
 *.webm
+private/
+android/vendor/
+android/tmp/
+android/build/
+android/app/build/
+android/.gradle/
+android/test/court.jpg
+android/test/out/
+__pycache__/

@@ -1,4 +1,6 @@
 // Settings and finished sessions, saved on this phone only.
+import { lang, t } from './lang.js';
+
 const read = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 };
@@ -9,10 +11,12 @@ const write = (key, value) => {
 export const settings = {
   model: 'auto', picked: null, delegate: 'GPU', coach: 'rami', level: 'balanced', muted: false,
   clips: true, ask: false, autoSave: true, reel: { arc: 'fire', look: 'none', shape: 'tall', tag: '' }, voice: false, saver: false, debug: false, dim: false,
-  mode: 'solo', names: ['لاعب 1', 'لاعب 2'], colours: ['#ff8a1f', '#4fa3ff'],
+  mode: 'solo', lang, names: ['لاعب 1', 'لاعب 2'], colours: ['#ff8a1f', '#4fa3ff'],
   scoring: 'normal', target: 11, winBy2: true, seconds: 60, clock: 8, calibration: null,
   ...read('hoopcam.v3', {}),
 };
+// Names the player never changed follow the language.
+settings.names = settings.names.map((n, i) => (/^(لاعب|Player) \d$/.test(n) ? [t('لاعب 1'), t('لاعب 2')][i] : n));
 export const saveSettings = () => write('hoopcam.v3', settings);
 
 export const sessions = () => read('hoopcam.sessions', []);

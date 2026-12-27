@@ -1,8 +1,6 @@
 // YOLO26n on ONNX Runtime Web: the most reliable of the models tested on the ball.
+import { ORT, YOLO as MODEL } from './sources.js';
 import { loadModel } from './model-store.js';
-
-const ORT = 'https://unpkg.com/onnxruntime-web@1.31.1/dist';
-const MODEL = 'https://huggingface.co/onnx-community/yolo26n-ONNX/resolve/main/onnx/model_fp16.onnx';
 
 const SIZE = 640;
 const PERSON = 0; // COCO class numbers

@@ -19,7 +19,7 @@ b { font-variant-numeric: tabular-nums; }
 #page { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
   padding: calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left)); }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-h1 { font-size: 34px; line-height: 1.2; }
+h1 { font-size: clamp(24px, 7vw, 34px); text-wrap: balance; line-height: 1.2; }
 h2 { font-size: 21px; margin-top: 12px; }
 h3 { font-size: 18px; margin-top: 8px; }
 .lead { font-size: 22px; font-weight: 700; }
@@ -131,3 +131,9 @@ dialog::backdrop { background: rgb(0 0 0 / 65%); }
 .check-shot span { flex: 1 1 120px; }
 #auto-player { max-height: 62vh; object-fit: contain; }
 .check-shot button { background: #3a4150; }
+.top-buttons { display: flex; gap: 8px; }
+.apk { color: #4fd1e0; justify-self: center; padding: 12px; }
+[dir=ltr] .zones i { background: linear-gradient(to right, var(--made) var(--p), var(--line) var(--p)); }
+[dir=ltr] .fix { direction: ltr; }
+.top bdi { white-space: nowrap; }
+.top-buttons button { white-space: nowrap; padding: 6px 12px; }

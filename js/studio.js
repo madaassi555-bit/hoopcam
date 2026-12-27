@@ -1,11 +1,13 @@
 // Highlight Studio: joins shot clips into one video with the ball's arc, a colour look and
 // a tag, and draws the share picture. All on the phone.
 import { drawCourt, COURT_RATIO } from './court.js';
+import { lang, t } from './lang.js';
+import { app, saveToGallery, shareFromGallery } from './native.js';
 import { videoFormat } from './recorder.js';
 
-export const ARCS = { line: 'خط', dots: 'نقط', fire: 'نار', none: 'بلا' };
-export const LOOKS = { none: 'طبيعي', warm: 'دافي', cool: 'بارد', bw: 'أبيض وأسود' };
-export const SHAPES = { wide: 'بالعرض', tall: 'ستوري' };
+export const ARCS = { line: t('خط'), dots: t('نقط'), fire: t('نار'), none: t('بلا') };
+export const LOOKS = { none: t('طبيعي'), warm: t('دافي'), cool: t('بارد'), bw: t('أبيض وأسود') };
+export const SHAPES = { wide: t('بالعرض'), tall: t('ستوري') };
 
 function drawLook(ctx, look, w, h) {
   if (look === 'none') return;
@@ -82,7 +84,7 @@ export function playClip(canvas, video, event, options, signal) {
         ctx.textAlign = 'center';
         if (now > event.t) {
           ctx.fillStyle = event.made ? '#43d17c' : '#ff5a4f';
-          const text = event.made ? `\u200e+${event.pts}` : 'ضاعت'; // keeps the plus on the left
+          const text = event.made ? `\u200e+${event.pts}` : t('ضاعت'); // keeps the plus on the left
           ctx.fillText(text, w / 2, h * 0.14);
         }
         if (options.tag) {
@@ -139,7 +141,7 @@ export function drawShareCard(canvas, { title, lines, shots, colours, photo }) {
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, 1080, 1920);
   }
-  ctx.direction = 'rtl';
+  ctx.direction = lang === 'en' ? 'ltr' : 'rtl';
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff';
   ctx.font = '800 76px system-ui, sans-serif';
@@ -147,7 +149,7 @@ export function drawShareCard(canvas, { title, lines, shots, colours, photo }) {
   drawCourt(ctx, 90, 220, 900, { shots, colours, plain: Boolean(photo) });
   const y = 220 + 900 * COURT_RATIO + 150;
   lines.forEach(([value, label], i) => {
-    const x = 1080 - 1080 * (i % 3 + 0.5) / 3, row = y + Math.floor(i / 3) * 190;
+    const at = 1080 * (i % 3 + 0.5) / 3, x = lang === 'en' ? at : 1080 - at, row = y + Math.floor(i / 3) * 190;
     ctx.fillStyle = '#fff';
     ctx.font = '800 88px system-ui, sans-serif';
     ctx.fillText(value, x, row, 330);
@@ -161,6 +163,10 @@ export function drawShareCard(canvas, { title, lines, shots, colours, photo }) {
 }
 
 export async function shareFile(blob, name) {
+  if (app) {
+    try { await shareFromGallery(blob, name); } catch (err) { console.error(err); alert(t('ما انحفظ. تأكد إنو في مساحة.')); }
+    return;
+  }
   const file = new File([blob], name, { type: blob.type });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === 'AbortError') return; }
@@ -168,7 +174,8 @@ export async function shareFile(blob, name) {
   download(blob, name);
 }
 
-export function download(blob, name) {
+export async function download(blob, name) {
+  if (app) { await saveToGallery(blob, name); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;

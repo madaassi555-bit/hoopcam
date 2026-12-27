@@ -1,0 +1,72 @@
+# Builds the Android app with the website packed inside, tries it on a virtual phone, and
+# publishes it. Newest version: https://github.com/madaassi555-bit/hoopcam/releases/latest/download/HoopCam.apk
+#
+# Signing needs one repository secret, ANDROID_KEY: "<password>.<PKCS12 key in base64>".
+# Without it everything is built and tested, but nothing is published.
+name: Android app
+on:
+  push:
+    branches: [main, 'android-*']
+    paths: ['android/**', '.github/workflows/android.yml', 'index.html', 'style.css', 'js/**', 'icons/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+env:
+  VERSION_CODE: ${{ github.run_number }}
+  VERSION_NAME: 1.${{ github.run_number }}
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Get the AI files
+        run: |
+          bash android/vendor.sh
+          curl -sSfL -A 'hoopcam-ci' -o android/test/court.jpg 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Flying_Shot_%285895790369%29.jpg/1280px-Flying_Shot_%285895790369%29.jpg'
+      - name: Build the test copy
+        run: cd android && gradle --no-daemon -q assembleDebug
+      - name: Allow the virtual phone to run fast
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          pip install -q websocket-client
+      - name: Try the app on a virtual phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+          script: python3 android/test/phone.py
+      - name: Keep the test pictures
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd android/test/out 2>/dev/null || exit 0
+          git init -q && git checkout -q -b test-results && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test results of run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" test-results
+      - name: Build and publish the app
+        if: github.ref == 'refs/heads/main'
+        env:
+          ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$ANDROID_KEY" ]; then echo "::notice::ANDROID_KEY is missing, so nothing was published."; exit 0; fi
+          ANDROID_KEY="$(tr -d '[:space:]' <<< "$ANDROID_KEY")"
+          export KEYSTORE_PASSWORD="${ANDROID_KEY%%.*}" KEYSTORE_FILE="$RUNNER_TEMP/key.p12"
+          echo "::add-mask::$KEYSTORE_PASSWORD"
+          base64 -d <<< "${ANDROID_KEY#*.}" > "$KEYSTORE_FILE"
+          (cd android && gradle --no-daemon -q assembleRelease)
+          cp android/app/build/outputs/apk/release/app-release.apk HoopCam.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify HoopCam.apk
+          gh release create "v$VERSION_NAME" HoopCam.apk --target "$GITHUB_SHA" --title "HoopCam $VERSION_NAME" --notes "Android 10 or newer. Download HoopCam.apk and open it to install."

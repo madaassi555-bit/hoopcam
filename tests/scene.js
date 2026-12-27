@@ -5,7 +5,8 @@ import { Vision } from '../js/vision.js';
 import { createDetector } from '../js/detector.js';
 import { homography, PAINT } from '../js/geometry.js';
 
-const PHOTO = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Flying_Shot_%285895790369%29.jpg/1280px-Flying_Shot_%285895790369%29.jpg';
+// The Android self-test has the picture packed inside.
+const PHOTO = location.hostname === 'appassets.androidplatform.net' ? '/tests/court.jpg' : 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Flying_Shot_%285895790369%29.jpg/1280px-Flying_Shot_%285895790369%29.jpg';
 export const RIM = { x: 599, y: 207, w: 48, h: 15 };
 const K = 720 / 853, OFF = (1280 - 1280 * K) / 2;
 

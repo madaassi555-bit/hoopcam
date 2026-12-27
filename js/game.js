@@ -1,8 +1,9 @@
 // The session: list of events, and everything calculated from it. No page code here.
+import { t } from './lang.js';
 import { isThree, zoneOf, ZONES } from './geometry.js';
 
 export const MODES = {
-  solo: 'تمرين حر', duel: '1 ضد 1', countdown: 'عدّ تنازلي', pressure: 'تحت الضغط',
+  solo: t('تمرين حر'), duel: t('1 ضد 1'), countdown: t('عدّ تنازلي'), pressure: t('تحت الضغط'),
 };
 
 export class Game {
@@ -90,31 +91,31 @@ export const percent = (a, b) => (b ? Math.round(a * 100 / b) : 0);
 export function debrief(events, player) {
   const s = statsOf(events, player);
   const shots = events.filter((e) => e.type === 'shot' && (player === undefined || e.player === player));
-  if (s.all < 5) return { notes: ['الشوتات قليلة لنعمل تقرير. شوت 5 أو أكتر المرة الجاية.'], focus: null };
-  const notes = [`فوّتت ${s.made} من ${s.all}، يعني ${s.pct}٪.`];
-  if (s.best >= 3) notes.push(`أحسن سلسلة: ${s.best} ورا بعض.`);
+  if (s.all < 5) return { notes: [t('الشوتات قليلة لنعمل تقرير. شوت 5 أو أكتر المرة الجاية.')], focus: null };
+  const notes = [t('فوّتت {a} من {b}، يعني {n}٪.', { a: s.made, b: s.all, n: s.pct })];
+  if (s.best >= 3) notes.push(t('أحسن سلسلة: {n} ورا بعض.', { n: s.best }));
   const zones = Object.entries(s.zones).filter(([, z]) => z.all >= 3)
     .map(([k, z]) => ({ k, ...z, pct: percent(z.made, z.all) })).sort((a, b) => b.pct - a.pct);
   const top = zones[0], low = zones.at(-1);
-  if (top) notes.push(`أقوى مطرح: ${ZONES[top.k]}، ${top.made} من ${top.all}.`);
+  if (top) notes.push(t('أقوى مطرح: {zone}، {a} من {b}.', { zone: ZONES[top.k], a: top.made, b: top.all }));
   let focus = null;
   if (zones.length > 1 && low.pct < top.pct) {
-    notes.push(`أضعف مطرح: ${ZONES[low.k]}، ${low.made} من ${low.all}.`);
-    focus = `المرة الجاية بلّش بـ 20 شوت من ${ZONES[low.k]}.`;
+    notes.push(t('أضعف مطرح: {zone}، {a} من {b}.', { zone: ZONES[low.k], a: low.made, b: low.all }));
+    focus = t('المرة الجاية بلّش بـ 20 شوت من {zone}.', { zone: ZONES[low.k] });
   }
   if (s.all >= 10) {
     const half = shots.length >> 1;
     const p = [shots.slice(0, half), shots.slice(half)].map((l) => percent(l.filter((e) => e.made).length, l.length));
     if (p[1] <= p[0] - 15) {
-      notes.push(`تعبت بالآخر: من ${p[0]}٪ بالنص الأول لـ ${p[1]}٪ بالتاني.`);
-      focus ??= 'خود نفس كل 10 شوتات، وكمّل بنفس الحركة.';
-    } else if (p[1] >= p[0] + 15) notes.push(`سخنت مع الوقت: من ${p[0]}٪ لـ ${p[1]}٪.`);
+      notes.push(t('تعبت بالآخر: من {a}٪ بالنص الأول لـ {b}٪ بالتاني.', { a: p[0], b: p[1] }));
+      focus ??= t('خود نفس كل 10 شوتات، وكمّل بنفس الحركة.');
+    } else if (p[1] >= p[0] + 15) notes.push(t('سخنت مع الوقت: من {a}٪ لـ {b}٪.', { a: p[0], b: p[1] }));
     const gaps = shots.slice(1).map((e, i) => [e.at - shots[i].at, shots[i].made, e.made]);
     const rush = gaps.filter(([g, was]) => !was && g < 6000);
     if (rush.length >= 4 && percent(rush.filter((g) => g[2]).length, rush.length) < s.pct - 10) {
-      notes.push('بعد ما تضيّع شوت، عم تستعجل بالشوت يلي بعده.');
-      focus ??= 'بعد كل شوت ضايع، وقاف ثانيتين قبل ما تشوت.';
+      notes.push(t('بعد ما تضيّع شوت، عم تستعجل بالشوت يلي بعده.'));
+      focus ??= t('بعد كل شوت ضايع، وقاف ثانيتين قبل ما تشوت.');
     }
   }
-  return { notes, focus: focus ?? (s.pct >= 60 ? 'وقاف أبعد بخطوة المرة الجاية.' : 'بلّش من قريب، وابعد خطوة كل 5 شوتات بتفوت.') };
+  return { notes, focus: focus ?? (s.pct >= 60 ? t('وقاف أبعد بخطوة المرة الجاية.') : t('بلّش من قريب، وابعد خطوة كل 5 شوتات بتفوت.')) };
 }
