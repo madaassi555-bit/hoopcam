@@ -3,6 +3,9 @@
     <color name="back">#14171c</color>
     <style name="App" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/back</item>
+        <!-- Hides only the top bar. Hiding the bottom one makes Android cover the app with a message. -->
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:navigationBarColor">@color/back</item>
         <item name="android:colorAccent">#ff8a1f</item>
     </style>
 </resources>
