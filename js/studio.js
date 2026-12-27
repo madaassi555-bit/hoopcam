@@ -122,7 +122,10 @@ export async function exportReel(canvas, video, events, options, onProgress, sig
     await playClip(canvas, video, e, options, signal);
   }
   await new Promise((r) => { rec.onstop = r; rec.stop(); });
-  return signal?.aborted ? null : new Blob(parts, { type });
+  if (signal?.aborted) return null;
+  const blob = new Blob(parts, { type });
+  if (blob.size < 2000) throw new Error('The phone made an empty video');
+  return blob;
 }
 
 // Share picture. photo: image, or null for a plain background.
