@@ -48,6 +48,11 @@ class Page:
                 return r['result'].get('value')
 
 
+def save():
+    with open(f'{OUT}/report.json', 'w') as f:
+        json.dump(report, f, indent=1, ensure_ascii=False)
+
+
 def step(name, work, ok=lambda v: True):
     try:
         value = work()
@@ -55,6 +60,7 @@ def step(name, work, ok=lambda v: True):
     except Exception as err:
         value, good = str(err)[:600], False
     report[name] = {'ok': good, 'value': value}
+    save()
     print(('ok   ' if good else 'FAIL ') + name, value, flush=True)
     print(f"::{'notice' if good else 'error'} title={name}::{json.dumps(value)[:900]}", flush=True)
 
@@ -142,8 +148,6 @@ def reopen():
 
 step('kept after closing', reopen, lambda v: v[0] == 'en' and v[1] > 0 and v[2] == 'ready')
 shot('5-reopened')
-with open(f'{OUT}/report.json', 'w') as f:
-    json.dump(report, f, indent=1, ensure_ascii=False)
 with open(f'{OUT}/log.txt', 'w') as f:
     f.write('\n'.join(l for l in adb('logcat', '-d', check=False).splitlines() if 'chromium' in l or 'AndroidRuntime' in l or 'hoopcam' in l)[-60000:])
 sys.exit(0 if all(r['ok'] for r in report.values()) else 1)
